@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Computer Networks course map</title>
+<meta name="claude:search" content="An interactive introductory computer networks course split into eight connected lectures, drawn as a transit-style route map. Each stop opens a lecture with simulations, click-to-reveal cards and a quiz, and progress fills in the stops. Covers network basics, transmission media, topologies, network types, devices, photos of real hardware and cables, mobile generations and the OSI and TCP/IP layer models.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head><body>
+<header class="bar" id="bar"><div class="wrap"><a class="brand" href="index.html">Computer Networks</a></div></header>
+
+<style>
+.map{width:100%;height:auto;display:block}
+.map text{font-family:Inter,sans-serif}
+.legend{display:flex;flex-wrap:wrap;gap:16px;font-size:14px;color:#cfe6de;margin-top:10px}
+.legend i{display:inline-block;width:26px;height:5px;border-radius:3px;vertical-align:middle;margin-right:6px}
+.lec{display:grid;grid-template-columns:auto minmax(0,1fr);gap:16px;align-items:start;text-decoration:none;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px}
+.lec:hover{border-color:var(--g)}
+.lec .num{width:46px;height:46px;border-radius:50%;border:5px solid var(--g);display:grid;place-items:center;font:700 18px "Inter Tight",sans-serif}
+.lec.done .num{background:var(--g);color:var(--lime)}
+.lec h3{margin:0 0 4px}
+.lec .open{display:inline-block;margin-top:10px;font-weight:700;color:var(--g2)}
+:root[data-theme=dark] .lec .open{color:var(--sky)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .lec .open{color:var(--sky)}}
+.lec:hover .open{text-decoration:underline}
+.cta{display:inline-flex;align-items:center;min-height:52px;padding:0 22px;border-radius:12px;background:var(--coral);color:#fff;font:700 18px "Inter Tight",sans-serif;text-decoration:none}
+.cta:hover{filter:brightness(1.08)}
+.maphint{margin:0 0 4px;font-weight:600;color:#e6f5c8}
+.map a{cursor:pointer}
+.map a:hover circle,.map a:focus circle{stroke:#ff6f59;stroke-width:7}
+.map a:hover text.lb,.map a:focus text.lb{text-decoration:underline}
+.lec p{margin:0;color:var(--mute);font-size:15px}
+.lecs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:14px}
+</style>
+<div class="hero"><div class="wrap">
+  <span class="kicker">Computer Networks · 8 lectures</span>
+  <h1>One network, eight stops</h1>
+  <p class="lead" style="color:#d6ebe4;max-width:60ch">Eight short lectures, from what a network is to how all its layers fit together. Each one has something to try, short explanations and a quiz. The coloured lines show where an idea from one lecture comes back in another.</p>
+  <div style="display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-top:18px">
+    <a class="cta" href="l1-foundations.html">Start Lecture 1 →</a>
+    <span style="color:#cfe6de">or click any numbered station on the map below to jump to that lecture.</span>
+  </div>
+  <div class="stage" style="margin-top:20px">
+    <p class="maphint">Each circle is a lecture. Click one to open it.</p>
+    <svg class="map" id="map" viewBox="0 0 1000 340" role="img" aria-label="Route map of the eight lectures and the ideas connecting them"></svg>
+    <div class="legend" id="legend"></div>
+  </div>
+</div></div>
+
+<section><div class="wrap">
+  <h2>All lectures</h2>
+  <p class="mute">Click a lecture to open it. Go in order the first time. Score 80% or more on a lecture's quiz and it is marked done here and in the "All lectures" menu at the top of every page.</p>
+  <div class="lecs" id="lecs"></div>
+</div></section>
+
+<section class="alt"><div class="wrap">
+  <h2>How the lectures connect</h2>
+  <div class="cards" id="links"></div>
+</div></section>
+
+<script src="course.js"></script>
+<script>
+{
+  boot(0);
+  const LINKS = [
+    {a:1,b:8,c:'#ff6f59',t:'Client–server and P2P',d:'The two architectures from Lecture 1 live at the application layer in Lecture 8.'},
+    {a:2,b:7,c:'#7fd1c4',t:'Multiplexing',d:'FDM and TDM from Lecture 2 become FDMA, TDMA and OFDMA, the engines of 1G to 4G.'},
+    {a:2,b:5,c:'#ffd166',t:'Signals fade',d:'Attenuation from Lecture 2 is why repeaters exist in Lecture 5.'},
+    {a:3,b:5,c:'#b8a1ff',t:'Star needs a centre',d:'The hub at the middle of a star topology is opened up in Lecture 5.'},
+    {a:2,b:6,c:'#9be7ff',t:'Real cables',d:'The cables drawn in Lecture 2 appear as real photos, with their connectors, in Lecture 6.'},
+    {a:4,b:8,c:'#ff9ecb',t:'VPN tunnels',d:'A VPN wraps packets inside packets: the same encapsulation idea Lecture 8 animates.'},
+    {a:5,b:6,c:'#ffb38a',t:'From idea to object',d:'Lecture 5 shows how each box decides; Lecture 6 shows what the real boxes look like and how to tell them apart.'},
+    {a:5,b:8,c:'#e6f5c8',t:'Devices by layer',d:'Hub, switch and router work at layers 1, 2 and 3. Lecture 8 shows what those layers are.'}
+  ];
+  const d = doneSet();
+  const X = n => 66 + (n-1)*124, Y = 250;
+  let s = '';
+  LINKS.forEach((L,i)=>{
+    const x1=X(L.a)+(i%2?8:-8), x2=X(L.b)+(i%2?8:-8), h = 22 + (L.b-L.a)*22 + (i%3)*9;
+    const y = Y - h/0.75;
+    s += `<path d="M${x1} ${Y} C ${x1} ${y}, ${x2} ${y}, ${x2} ${Y}" fill="none" stroke="${L.c}" stroke-width="4" stroke-linecap="round" opacity=".9"/>`;
+  });
+  s += `<line x1="${X(1)}" y1="${Y}" x2="${X(LECTURES.length)}" y2="${Y}" stroke="#e6f5c8" stroke-width="12" stroke-linecap="round"/>`;
+  LECTURES.forEach(l=>{
+    const x = X(l.n), dn = d.has(l.n);
+    s += `<a href="${l.file}" aria-label="Open lecture ${l.n}: ${l.title}"><title>Open lecture ${l.n}: ${l.title}</title><circle cx="${x}" cy="${Y}" r="22" fill="${dn?'#e6f5c8':'#06352e'}" stroke="#fff" stroke-width="5"/><text x="${x}" y="${Y+6}" text-anchor="middle" font-size="17" font-weight="700" fill="${dn?'#00463c':'#fff'}">${l.n}</text>
+    <text class="lb" x="${x}" y="${Y+56}" text-anchor="middle" font-size="14" fill="#fff" font-weight="600">${l.title.split(' ').slice(0,2).join(' ')}</text>
+    <text x="${x}" y="${Y+74}" text-anchor="middle" font-size="14" fill="#cfe6de">${l.title.split(' ').slice(2).join(' ')}</text></a>`;
+  });
+  document.getElementById('map').innerHTML = s;
+  document.getElementById('legend').innerHTML = LINKS.map(L=>`<span><i style="background:${L.c}"></i>${L.t} (${L.a}↔${L.b})</span>`).join('');
+  document.getElementById('lecs').innerHTML = LECTURES.map(l=>`<a class="lec${d.has(l.n)?' done':''}" href="${l.file}"><span class="num">${l.n}</span><span><h3>Lecture ${l.n}: ${l.title}</h3><p>${l.sum}</p><span class="open">${d.has(l.n)?'Done ✓ · Review':'Open lecture'} →</span></span></a>`).join('');
+  document.getElementById('links').innerHTML = LINKS.map(L=>`<div class="card" style="border-top:6px solid ${L.c}"><h3>${L.t}</h3><p class="small mute" style="margin:0 0 8px">Lecture ${L.a} ↔ Lecture ${L.b}</p><p style="margin:0">${L.d}</p></div>`).join('');
+}
+</script>
+</body></html>

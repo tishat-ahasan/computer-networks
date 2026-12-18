@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lecture 7: 1G to 6G</title>
+<meta name="claude:search" content="Interactive lecture 7 of an introductory computer networks course on mobile communication generations. Learners race a file download across 1G, 2G, 3G, 4G, 5G and 6G peak speeds, step through a timeline of each generation's technology and features, match use cases to the generation that made them possible and take a quiz.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head><body>
+<header class="bar" id="bar"><div class="wrap"><a class="brand" href="index.html">Computer Networks</a></div></header>
+
+<style>
+.race{display:grid;gap:10px}
+.lane{display:grid;grid-template-columns:3em minmax(0,1fr) 8.5em;gap:10px;align-items:center}
+.lane b{font:700 20px "Inter Tight",sans-serif;color:#e6f5c8}
+.track{height:30px;background:#0a4a41;border-radius:8px;overflow:hidden}
+.fill{height:100%;width:0;background:#ffd166;border-radius:8px}
+.lane .t{font-size:14px;text-align:right;color:#fff;font-variant-numeric:tabular-nums}
+.tl{display:flex;gap:0;overflow-x:auto;padding:6px 0 14px}
+.tl button{flex:1 0 110px;border-radius:0;border:0;border-bottom:6px solid var(--line);background:transparent;height:auto;padding:10px 8px;text-align:left}
+.tl button b{display:block;font:700 26px "Inter Tight",sans-serif}
+.tl button span{font-size:13px;color:var(--mute);font-weight:500}
+.tl button.on{border-bottom-color:var(--coral)}
+</style>
+<div class="hero"><div class="wrap grid">
+  <div>
+    <span class="kicker">Lecture 7 of 8</span>
+    <h1>1G to 6G</h1>
+    <p class="lead" style="color:#d6ebe4">Lecture 4 named the cellular network as the wireless WAN. Here is how it grew: from crackly analog voice in the 1980s to research on terabit links for the 2030s, roughly one generation per decade.</p>
+    <p>Try it: pick a file and race every generation at its peak speed.</p>
+  </div>
+  <div class="stage">
+    <div class="ctrls" id="fB" style="margin:0 0 14px"></div>
+    <div class="race" id="race"></div>
+    <div class="ctrls"><button id="go" class="hot">Start the race</button></div>
+    <div class="readout" id="rr">Bars use a log scale: each step right is 10× faster. Times use each generation's peak speed.</div>
+  </div>
+</div></div>
+
+<section><div class="wrap">
+  <h2>Walk the timeline</h2>
+  <p class="lead">Click a generation.</p>
+  <div class="tl" id="tl" role="tablist"></div>
+  <div class="two" style="margin-top:12px">
+    <div id="gen" aria-live="polite"></div>
+    <div>
+      <h3>Peak speed, log scale</h3>
+      <div class="bars" id="spd"></div>
+      <div class="xfer" id="gx"></div>
+    </div>
+  </div>
+</div></section>
+
+<section class="alt"><div class="wrap">
+  <h2>Which generation made it possible?</h2>
+  <p class="lead">Pick the first generation that could do each thing.</p>
+  <div class="card" id="pick"></div>
+</div></section>
+
+<section><div class="wrap">
+  <h2>Check yourself</h2>
+  <div class="quiz" id="quiz"></div>
+</div></section>
+
+<footer class="next" id="next"></footer>
+
+<script src="course.js"></script>
+<script>
+{
+  boot(7);
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const G = [
+    {g:'1G',yr:'Late 1970s–1980s',tech:'Analog, FDMA',bps:2.4e3,sp:'~2.4 kbps',f:['Analog voice calls only','No SMS, no data','Poor voice quality, lots of interference','Weak security: calls easy to intercept','Big handsets, short battery life'],use:'Basic voice calls',x:'FDMA is frequency-division multiplexing from <a href="l2-media.html">Lecture 2</a>: each call gets its own frequency slice.'},
+    {g:'2G',yr:'Early 1990s',tech:'Digital: GSM, CDMA; TDMA',bps:144e3,sp:'~64–144 kbps',f:['Digital voice: clearer calls','SMS and MMS arrive','Encryption for privacy','SIM cards introduced','2.5G GPRS: packet data up to 50 kbps','2.75G EDGE: up to 384 kbps'],use:'Texting, simple browsing',x:'TDMA is time-division multiplexing from <a href="l2-media.html">Lecture 2</a>: users take turns in time slots.'},
+    {g:'3G',yr:'Early 2000s',tech:'W-CDMA, then HSPA',bps:2e6,sp:'Up to 2 Mbps',f:['Mobile internet browsing','Video calls and mobile TV','Better roaming worldwide','Needed smartphones with stronger hardware','2 Mbps standing still, 384 kbps on the move'],use:'YouTube, social media',x:'3G was the first generation built for both voice and data: the mobile internet that turned the cellular network into a true wireless WAN (<a href="l4-scale.html">Lecture 4</a>).'},
+    {g:'4G',yr:'Late 2000s–present',tech:'LTE, LTE-Advanced, OFDMA, MIMO',bps:1e9,sp:'100 Mbps–1 Gbps',f:['All-IP: voice, video and internet are all data','VoLTE: voice over LTE','HD streaming and online gaming','Low latency, high bandwidth','More efficient use of spectrum'],use:'Netflix, mobile gaming',x:'"All-IP" means every call is now IP packets, routed like any other data by routers from <a href="l5-devices.html">Lecture 5</a>.'},
+    {g:'5G',yr:'2020–ongoing',tech:'mmWave, massive MIMO, beamforming',bps:10e9,sp:'Up to 10 Gbps',f:['Latency under 1 ms: remote surgery, self-driving cars','Huge numbers of devices: IoT, smart cities','Network slicing: dedicated virtual networks','Energy- and spectrum-efficient','Millimetre waves and smart antennas'],use:'Smart cities, AR/VR, telehealth',x:'Millimetre waves sit in the microwave band from <a href="l2-media.html">Lecture 2</a>: high capacity but line-of-sight and blocked by walls, hence many small cells.'},
+    {g:'6G',yr:'Expected around 2030',tech:'AI-driven, terahertz bands',bps:1e12,sp:'Up to 1 Tbps (predicted)',f:['Still in research','Self-optimising, AI-run networks','Terahertz frequencies','Space-air-ground-sea coverage, satellites joined to ground networks','Big gains in security and precision'],use:'Holographic meetings, brain–computer interfaces, precision farming, climate monitoring',x:'Terahertz sits next to the infrared band from <a href="l2-media.html">Lecture 2</a>. Same trade-off: enormous data rate, very short reach.'}
+  ];
+  const FILES = [['Song, 5 MB',5e6],['Phone photo album, 500 MB',5e8],['HD movie, 4 GB',4e9],['Game, 50 GB',5e10]];
+  let fi = 2;
+  const fmt = s => s<1 ? (s*1000).toFixed(s<0.01?2:0)+' ms' : s<60 ? s.toFixed(s<10?1:0)+' s' : s<3600 ? (s/60).toFixed(0)+' min' : s<86400 ? (s/3600).toFixed(1)+' h' : s<86400*365 ? (s/86400).toFixed(0)+' days' : (s/86400/365).toFixed(1)+' years';
+  const fB = document.getElementById('fB');
+  fB.innerHTML = FILES.map((f,i)=>`<button data-i="${i}">${f[0]}</button>`).join('');
+  document.getElementById('race').innerHTML = G.map((g,i)=>`<div class="lane"><b>${g.g}</b><div class="track"><div class="fill" id="f${i}"></div></div><span class="t" id="t${i}">–</span></div>`).join('');
+  function times(){ return G.map(g=>FILES[fi][1]*8/g.bps); }
+  function setFile(i){ fi=i; fB.querySelectorAll('button').forEach((b,k)=>b.classList.toggle('on',k===i)); G.forEach((_,k)=>{ document.getElementById('f'+k).style.transition='none'; document.getElementById('f'+k).style.width='0'; document.getElementById('t'+k).textContent='–'; }); }
+  function race(){
+    const ts = times(), lo = Math.log10(Math.min(...ts)), hi = Math.log10(Math.max(...ts));
+    G.forEach((g,k)=>{ const el = document.getElementById('f'+k); const w = 6 + 94*(hi - Math.log10(ts[k]))/(hi-lo || 1);
+      el.style.transition='none'; el.style.width='0'; void el.offsetWidth;
+      el.style.transition = reduce ? 'none' : `width ${0.4 + (100-w)/40}s ease-out`; el.style.width = w+'%';
+      document.getElementById('t'+k).textContent = fmt(ts[k]); });
+    const slow = ts[0], fast = ts[5];
+    document.getElementById('rr').innerHTML = `${FILES[fi][0].split(',')[0]}: <b>${fmt(slow)}</b> on 1G versus <b>${fmt(fast)}</b> on 6G. 1G had no real data service, so its line is a thought experiment. Real-world speeds are lower than these peaks.`;
+  }
+  fB.onclick = e=>{ const b=e.target.closest('button'); if(b) setFile(+b.dataset.i); };
+  document.getElementById('go').onclick = race;
+  setFile(2);
+
+  /* ---------- timeline ---------- */
+  const tl = document.getElementById('tl');
+  tl.innerHTML = G.map((g,i)=>`<button role="tab" data-i="${i}"><b>${g.g}</b><span>${g.yr}</span></button>`).join('');
+  document.getElementById('spd').innerHTML = G.map((g,i)=>`<div class="brow"><span>${g.g}</span><div class="btrack"><div class="bfill" id="s${i}" style="width:${(Math.log10(g.bps)-3)/(12-3)*92+8}%"></div></div><span class="v">${g.sp.replace('Up to ','')}</span></div>`).join('');
+  function showGen(i){
+    const g = G[i];
+    tl.querySelectorAll('button').forEach((b,k)=>{ b.classList.toggle('on',k===i); b.setAttribute('aria-selected',k===i); });
+    G.forEach((_,k)=>document.getElementById('s'+k).style.background = k===i ? 'var(--coral)' : 'var(--g)');
+    document.getElementById('gen').innerHTML = `<h2 style="font-size:52px;margin:0">${g.g}</h2><p class="mute" style="margin:0 0 10px">${g.yr} · ${g.tech}</p><ul style="padding-left:20px">${g.f.map(x=>`<li>${x}</li>`).join('')}</ul><p><b>Typical uses:</b> ${g.use}</p>`;
+    document.getElementById('gx').innerHTML = `<p>${g.x}</p>`;
+  }
+  tl.onclick = e=>{ const b=e.target.closest('button'); if(b) showGen(+b.dataset.i); };
+  showGen(0);
+
+  /* ---------- pick ---------- */
+  const K = G.map(g=>g.g);
+  const JOBS = [
+    ['Sending a text message (SMS)','2G','SMS arrived with digital 2G.'],
+    ['A video call on your phone','3G','3G brought video calling and mobile TV.'],
+    ['HD streaming and voice over LTE','4G','4G is all-IP with VoLTE.'],
+    ['A surgeon operating remotely with under 1 ms delay','5G','Ultra-low latency is 5G\'s headline feature.'],
+    ['Thousands of smart-city sensors on one cell','5G','Massive device connectivity for IoT.'],
+    ['A holographic meeting','6G','Still a research goal, expected around 2030.']
+  ];
+  const pick = document.getElementById('pick');
+  pick.innerHTML = JOBS.map((j,i)=>`<div style="padding:10px 0;border-bottom:1px solid var(--line)" data-i="${i}"><b>${j[0]}</b><div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px">${K.map(m=>`<button data-m="${m}" style="min-height:40px;padding:0 14px">${m}</button>`).join('')}</div><div class="why" style="margin-top:6px"></div></div>`).join('');
+  pick.onclick = e=>{ const b=e.target.closest('button'); if(!b) return; const row=b.closest('[data-i]'); if(row.dataset.done) return; row.dataset.done=1;
+    const j = JOBS[+row.dataset.i], ok = b.dataset.m===j[1];
+    row.querySelectorAll('button').forEach(x=>{ x.disabled=true; if(x.dataset.m===j[1]) x.classList.add('on'); }); if(!ok) b.style.borderColor='var(--coral)';
+    const w=row.querySelector('.why'); w.style.display='block'; w.textContent=(ok?'Right. ':'Answer: '+j[1]+'. ')+j[2]; };
+
+  renderQuiz('quiz', [
+    {q:'Which generation first used digital transmission?', o:['1G','2G','3G','4G'], a:1, why:'1G was analog; 2G (GSM, CDMA) went digital.'},
+    {q:'SIM cards were introduced with…', o:['1G','2G','3G','5G'], a:1, why:'SIM cards arrived with 2G, along with SMS and encryption.'},
+    {q:'1G divided its channel using…', o:['TDMA','CDMA','FDMA','OFDMA'], a:2, why:'Frequency Division Multiple Access: FDM applied to phone users.'},
+    {q:'What does "all-IP" in 4G mean?', o:['Only internet, no calls','Voice, video and data all travel as IP packets','Every phone has the same IP','It uses infrared'], a:1, why:'Even voice became data (VoLTE).'},
+    {q:'Network slicing, a 5G feature, gives…', o:['Faster batteries','Dedicated virtual networks on shared hardware','Analog backup','Longer cables'], a:1, why:'Slicing carves out virtual networks with their own guarantees.'},
+    {q:'Predicted peak speed for 6G is about…', o:['10 Mbps','1 Gbps','10 Gbps','1 Tbps'], a:3, why:'Terahertz bands target around one terabit per second.'}
+  ], 7);
+}
+</script>
+</body></html>

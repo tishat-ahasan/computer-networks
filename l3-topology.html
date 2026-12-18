@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lecture 3: Shapes of a network</title>
+<meta name="claude:search" content="Interactive lecture 3 of an introductory computer networks course on network topology. Learners build bus, ring, star, mesh, tree and hybrid networks, cut cables or knock out devices to see what fails, watch a token circle a ring, compare cable counts, solve design challenges and take a quiz.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head><body>
+<header class="bar" id="bar"><div class="wrap"><a class="brand" href="index.html">Computer Networks</a></div></header>
+
+<style>
+#topo .e{cursor:pointer}#topo .n{cursor:pointer}
+.stat{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}
+.stat div{background:#0a4a41;border-radius:10px;padding:8px 10px;font-size:13px;color:#cfe6de}
+.stat b{display:block;font:700 22px "Inter Tight",sans-serif;color:#fff}
+</style>
+<div class="hero"><div class="wrap grid">
+  <div>
+    <span class="kicker">Lecture 3 of 8</span>
+    <h1>Shapes of a network</h1>
+    <p class="lead" style="color:#d6ebe4">You now know what links are made of. A topology is the layout of those links: which node connects to which. The layout decides cost, speed and, above all, what happens when something breaks.</p>
+    <p>Try it: pick a shape, then <b>click any cable or box to break it</b>. Cut-off computers turn coral.</p>
+  </div>
+  <div class="stage">
+    <svg id="topo" viewBox="0 0 600 400" role="img" aria-label="Interactive network topology"></svg>
+    <div class="ctrls" id="tBtns"></div>
+    <div class="ctrls"><label for="nN">Computers: <b id="nV">6</b></label><input type="range" id="nN" min="4" max="10" value="6" style="flex:1"><button id="fix">Repair all</button></div>
+    <div class="stat"><div>Cables<b id="sC">0</b></div><div>Working<b id="sW">0</b></div><div>Weak spot<b id="sF" style="font-size:16px">–</b></div></div>
+    <div class="readout" id="tr" aria-live="polite"></div>
+  </div>
+</div></div>
+
+<section><div class="wrap two">
+  <div>
+    <h2>First, two ways to wire a line</h2>
+    <p class="lead">Line configuration is how many devices share one link. Every topology is built from these two.</p>
+  </div>
+  <div class="cards">
+    <div class="card"><h3>Point-to-point</h3><p class="mute" style="margin:0">A dedicated link between exactly two devices. The whole capacity is theirs. Mesh and star spokes work like this.</p></div>
+    <div class="card"><h3>Multipoint</h3><p class="mute" style="margin:0">Three or more devices share one link and its capacity. A bus is the classic example.</p></div>
+  </div>
+</div></section>
+
+<section class="alt"><div class="wrap">
+  <h2>The six shapes, strengths and weaknesses</h2>
+  <p class="lead">Tap a shape to open its trade-offs.</p>
+  <div class="cards" id="tcards"></div>
+</div></section>
+
+<section><div class="wrap two">
+  <div>
+    <h2>How a token ring takes turns</h2>
+    <p>In a ring, a special message called the <b>token</b> circles the stations. Only the station holding the token may transmit, so collisions almost never happen. A monitor station keeps order.</p>
+    <p><b>Early token release:</b> the sender frees the token right after sending its data.<br><b>Delayed token release:</b> the sender waits for the receiver's acknowledgement first.</p>
+    <div class="xfer"><p>Taking turns on a shared line is the same idea as time-division multiplexing in <a href="l2-media.html#mux">Lecture 2</a>.</p></div>
+  </div>
+  <div class="stage">
+    <svg id="ring" viewBox="0 0 400 300" role="img" aria-label="Token passing around a ring"></svg>
+    <div class="ctrls"><button id="rE" class="on">Early release</button><button id="rD">Delayed release</button></div>
+    <div class="readout" id="rr" aria-live="polite"></div>
+  </div>
+</div></section>
+
+<section class="alt"><div class="wrap">
+  <h2>Design challenge</h2>
+  <p class="lead">You are the network engineer. Pick a topology for each client.</p>
+  <div class="card" id="pick"></div>
+</div></section>
+
+<section><div class="wrap">
+  <h2>Check yourself</h2>
+  <div class="quiz" id="quiz"></div>
+</div></section>
+
+<footer class="next" id="next"></footer>
+
+<script src="course.js"></script>
+<script>
+{
+  boot(3);
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  /* ---------- topology sandbox ---------- */
+  const T = ['Bus','Ring','Star','Mesh','Tree','Hybrid'];
+  let topo = 'Star', N = 6, broken = new Set(), G = null;
+  const tB = document.getElementById('tBtns');
+  tB.innerHTML = T.map(t=>`<button data-t="${t}">${t}</button>`).join('');
+  const circ = (i,n,cx,cy,r,off=-Math.PI/2)=>[cx+r*Math.cos(off+i/n*2*Math.PI), cy+r*Math.sin(off+i/n*2*Math.PI)];
+  function build(){
+    const nodes = [], edges = [];
+    const pc = (x,y)=>{ nodes.push({x,y,k:'pc'}); return nodes.length-1; };
+    const hub = (x,y,l='HUB')=>{ nodes.push({x,y,k:'hub',l}); return nodes.length-1; };
+    const link = (a,b,bb)=>edges.push({a,b,bb});
+    if(topo==='Bus'){
+      const taps = [];
+      for(let i=0;i<N;i++){ const x = 60 + i*(480/(N-1)); nodes.push({x,y:200,k:'tap'}); taps.push(nodes.length-1); }
+      for(let i=0;i<N-1;i++) link(taps[i],taps[i+1],true);
+      taps.forEach((t,i)=>{ const p = pc(nodes[t].x, i%2?300:100); link(t,p); });
+    } else if(topo==='Ring'){
+      const p = []; for(let i=0;i<N;i++){ const [x,y]=circ(i,N,300,200,150); p.push(pc(x,y)); }
+      for(let i=0;i<N;i++) link(p[i],p[(i+1)%N],true);
+    } else if(topo==='Star'){
+      const h = hub(300,200); for(let i=0;i<N;i++){ const [x,y]=circ(i,N,300,200,155); link(h, pc(x,y)); }
+    } else if(topo==='Mesh'){
+      const p = []; for(let i=0;i<N;i++){ const [x,y]=circ(i,N,300,200,160); p.push(pc(x,y)); }
+      for(let i=0;i<N;i++) for(let j=i+1;j<N;j++) link(p[i],p[j]);
+    } else if(topo==='Tree'){
+      const r = hub(300,60,'ROOT'), a = hub(160,180), b = hub(440,180); link(r,a); link(r,b);
+      for(let i=0;i<N;i++){ const left = i<Math.ceil(N/2), k = left? i : i-Math.ceil(N/2), m = left?Math.ceil(N/2):Math.floor(N/2);
+        const x = (left?160:440) + (k-(m-1)/2)*58; link(left?a:b, pc(x,320)); }
+    } else { // Hybrid: ring of three hubs, each a small star
+      const hs = [0,1,2].map(i=>{ const [x,y]=circ(i,3,300,200,95); return hub(x,y); });
+      for(let i=0;i<3;i++) link(hs[i],hs[(i+1)%3]);
+      for(let i=0;i<N;i++){ const h = hs[i%3], c = nodes[h], ang = Math.atan2(c.y-200,c.x-300) + (Math.floor(i/3)-(Math.ceil(N/3)-1)/2)*0.55;
+        link(h, pc(c.x+95*Math.cos(ang), c.y+95*Math.sin(ang))); }
+    }
+    return {nodes, edges};
+  }
+  function working(){
+    const {nodes, edges} = G, pcs = nodes.map((n,i)=>n.k==='pc'?i:-1).filter(i=>i>=0);
+    const nodeDown = i => broken.has('n'+i);
+    // bus backbone or ring: any break kills the shared medium
+    if((topo==='Bus' && edges.some((e,i)=>e.bb && (broken.has('e'+i)||nodeDown(e.a)||nodeDown(e.b)))) ||
+       (topo==='Ring' && (edges.some((e,i)=>broken.has('e'+i)) || pcs.some(nodeDown)))) return new Set();
+    const adj = nodes.map(()=>[]);
+    edges.forEach((e,i)=>{ if(!broken.has('e'+i) && !nodeDown(e.a) && !nodeDown(e.b)){ adj[e.a].push(e.b); adj[e.b].push(e.a); } });
+    let best = new Set(), seen = new Set();
+    nodes.forEach((_,s)=>{ if(seen.has(s)||nodeDown(s)) return; const comp = new Set([s]), q=[s]; seen.add(s);
+      while(q.length){ const u=q.pop(); adj[u].forEach(v=>{ if(!seen.has(v)){ seen.add(v); comp.add(v); q.push(v); } }); }
+      const pcIn = new Set([...comp].filter(i=>nodes[i].k==='pc')); if(pcIn.size>best.size) best = pcIn; });
+    return best.size>1 ? best : new Set();
+  }
+  const WEAK = {Bus:'Backbone',Ring:'Any link',Star:'Hub',Mesh:'None',Tree:'Root hub',Hybrid:'Each hub'};
+  const NOTE = {
+    Bus:'Bus: every computer taps one shared backbone cable. Least cable, but cut the backbone and the whole network fails.',
+    Ring:'Ring: each computer links to two neighbours and data goes one way round. Break any link or computer and the circle stops.',
+    Star:'Star: every computer has its own cable to a central hub. A broken cable affects one computer; a dead hub stops everyone.',
+    Mesh:'Mesh: every computer links to every other. Cut cables and traffic reroutes. Count the cables though: n(n−1)/2.',
+    Tree:'Tree: stars hanging off a root, like a bus of stars. Lose a branch hub and that group goes dark; lose the root and the groups are split.',
+    Hybrid:'Hybrid: here, a ring of hubs with a star on each. It inherits strengths and weaknesses from both.'
+  };
+  function draw(){
+    const {nodes, edges} = G, ok = working(); let s = '';
+    if(topo==='Bus'){ const a = nodes[edges[0].a], b = nodes[edges[edges.length-1].b]; s += `<rect x="${a.x-18}" y="190" width="8" height="20" fill="#e6f5c8"/><rect x="${b.x+10}" y="190" width="8" height="20" fill="#e6f5c8"/>`; }
+    edges.forEach((e,i)=>{ const A=nodes[e.a], B=nodes[e.b], br = broken.has('e'+i);
+      s += `<g class="e" data-id="e${i}" role="button" tabindex="0" aria-label="cable"><line x1="${A.x}" y1="${A.y}" x2="${B.x}" y2="${B.y}" stroke="transparent" stroke-width="18"/><line x1="${A.x}" y1="${A.y}" x2="${B.x}" y2="${B.y}" stroke="${br?'#ff6f59':e.bb?'#e6f5c8':'#5fb3a5'}" stroke-width="${e.bb?7:3}" ${br?'stroke-dasharray="6 6"':''}/>${br?`<text x="${(A.x+B.x)/2}" y="${(A.y+B.y)/2+6}" text-anchor="middle" font-size="20" fill="#ff6f59" font-family="Inter" font-weight="700">✕</text>`:''}</g>`; });
+    nodes.forEach((n,i)=>{ const br = broken.has('n'+i);
+      if(n.k==='tap') s += `<circle class="n" data-id="n${i}" cx="${n.x}" cy="${n.y}" r="6" fill="#e6f5c8"/>`;
+      else if(n.k==='hub') s += `<g class="n" data-id="n${i}" role="button" tabindex="0" aria-label="hub"><rect x="${n.x-30}" y="${n.y-17}" width="60" height="34" rx="8" fill="${br?'#ff6f59':'#ffd166'}"/><text x="${n.x}" y="${n.y+5}" text-anchor="middle" font-family="Inter" font-size="13" font-weight="700" fill="#00463c">${br?'DOWN':n.l}</text></g>`;
+      else { const up = ok.has(i) && !br; s += `<g class="n" data-id="n${i}" role="button" tabindex="0" aria-label="computer"><rect x="${n.x-20}" y="${n.y-15}" width="40" height="28" rx="5" fill="${up?'#e6f5c8':'#ff6f59'}"/><rect x="${n.x-7}" y="${n.y+13}" width="14" height="5" fill="${up?'#e6f5c8':'#ff6f59'}"/>${br?`<text x="${n.x}" y="${n.y+5}" text-anchor="middle" font-size="16" fill="#fff" font-family="Inter" font-weight="700">✕</text>`:''}</g>`; }
+    });
+    document.getElementById('topo').innerHTML = s;
+    const pcs = nodes.filter(n=>n.k==='pc').length;
+    document.getElementById('sC').textContent = edges.length + (topo==='Bus'?' (+ backbone)':'');
+    if(topo==='Bus') document.getElementById('sC').textContent = N + ' drops';
+    document.getElementById('sW').textContent = `${ok.size} / ${pcs}`;
+    document.getElementById('sF').textContent = WEAK[topo];
+    document.getElementById('tr').textContent = broken.size ? (ok.size===pcs ? 'Still fully working. ' : ok.size===0 ? 'The whole network is down. ' : `${pcs-ok.size} computer(s) cut off. `) + NOTE[topo] : NOTE[topo];
+  }
+  function setTopo(t){ topo=t; broken.clear(); G = build(); tB.querySelectorAll('button').forEach(b=>b.classList.toggle('on', b.dataset.t===t)); draw(); }
+  tB.onclick = e=>{ const b=e.target.closest('button'); if(b) setTopo(b.dataset.t); };
+  const topoSvg = document.getElementById('topo');
+  function hit(e){ const g = e.target.closest('[data-id]'); if(!g) return; const id=g.dataset.id; broken.has(id)?broken.delete(id):broken.add(id); draw(); }
+  topoSvg.addEventListener('click', hit);
+  topoSvg.addEventListener('keydown', e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); hit(e); } });
+  document.getElementById('nN').oninput = e=>{ N=+e.target.value; document.getElementById('nV').textContent=N; broken.clear(); G=build(); draw(); };
+  document.getElementById('fix').onclick = ()=>{ broken.clear(); draw(); };
+  setTopo('Star');
+
+  /* ---------- topology cards ---------- */
+  const TC = [
+    ['Bus','One shared cable; data goes one way along it.',['Cheapest: least cable','Easy to understand','Easy to extend by joining cable'],['Backbone fails, network fails','Slows down with more nodes or heavy traffic','Limited cable length','Slower than ring']],
+    ['Ring','Each node joins two neighbours; a token controls who talks.',['Collisions are rare','Cheap to install and expand'],['Hard to troubleshoot','Adding or removing a station disturbs the whole ring']],
+    ['Star','Every node has its own cable to a central hub, which repeats the data.',['Easy to set up, modify and troubleshoot','One failed node affects only itself','Hub is easy to upgrade','Fast with few nodes'],['Costly to install','Hub fails, network stops','Performance depends on the hub']],
+    ['Mesh','Every node connects directly to every other.',['Robust: traffic reroutes','Each link carries its own load','Faults easy to find','Private, secure links'],['Lots of cabling: n(n−1)/2 links','Hard to install and configure','Not flexible']],
+    ['Tree','Groups of stars joined by a backbone, like a family tree.',['Good when workstations sit in groups','Easy to expand and manage','Errors easy to find','Used in WANs'],['Heavily cabled and costly','Root hub fails, network fails','Gets harder to maintain as it grows']],
+    ['Hybrid','A mix of two or more topologies.',['Reliable, easy to troubleshoot','Scalable and flexible'],['Complex design','Costly']]
+  ];
+  document.getElementById('tcards').innerHTML = TC.map(t=>`<button class="flip card" aria-expanded="false"><b>${t[0]}</b><span class="mute">${t[1]}</span> <span class="hint">Tap for trade-offs</span><span class="back"><span class="pc"><span class="p"><b>Strengths</b><ul>${t[2].map(x=>`<li>${x}</li>`).join('')}</ul></span><span class="c"><b>Weaknesses</b><ul>${t[3].map(x=>`<li>${x}</li>`).join('')}</ul></span></span></span></button>`).join('');
+
+  /* ---------- token ring ---------- */
+  const ring = document.getElementById('ring'); let rm='E', rt=0, phase='idle', from=0, to=3, pos=0;
+  const R = 6, rp = i=>circ(i,R,200,150,105);
+  const RT = {idle:'No one is sending, so the free token just circles.', data:'Station A holds the token and sends a frame to D.', ack:'D received it. The acknowledgement travels back round to A.', free:''};
+  function ringDraw(){
+    let s = '<circle cx="200" cy="150" r="105" fill="none" stroke="#3d8d80" stroke-width="6"/>';
+    for(let i=0;i<R;i++){ const [x,y]=rp(i); s += `<circle cx="${x}" cy="${y}" r="20" fill="${i===from&&phase!=='idle'?'#ffd166':i===to&&phase!=='idle'?'#7fd1c4':'#e6f5c8'}"/><text x="${x}" y="${y+5}" text-anchor="middle" font-family="Inter" font-weight="700" fill="#00463c">${'ABCDEF'[i]}</text>`; }
+    const a = -Math.PI/2 + pos/R*2*Math.PI, x = 200+105*Math.cos(a), y = 150+105*Math.sin(a);
+    const col = phase==='data' ? '#ffd166' : phase==='ack' ? '#7fd1c4' : '#ff6f59';
+    s += `<circle cx="${x}" cy="${y}" r="11" fill="${col}" stroke="#fff" stroke-width="3"/>`;
+    s += `<text x="200" y="155" text-anchor="middle" font-family="Inter" font-size="14" fill="#cfe6de">${phase==='data'?'data frame':phase==='ack'?'acknowledgement':'free token'}</text>`;
+    ring.innerHTML = s;
+  }
+  function ringStep(){
+    rt++; pos += 0.03;
+    if(phase==='idle' && pos>=R){ pos=0; phase='data'; }
+    else if(phase==='data' && pos>=to){ phase='ack'; }
+    else if(phase==='ack' && pos>=R){ pos=0; phase='idle'; }
+    document.getElementById('rr').textContent = phase==='idle' ? RT.idle : phase==='data' ? RT.data + (rm==='E' ? ' With early release, a free token follows right behind the data.' : '') : RT.ack + (rm==='D' ? ' Only now, with delayed release, does A free the token.' : ' With early release, the token was already free; the next station could have started.');
+    ringDraw(); requestAnimationFrame(ringStep);
+  }
+  document.getElementById('rE').onclick=()=>{ rm='E'; document.getElementById('rE').classList.add('on'); document.getElementById('rD').classList.remove('on'); };
+  document.getElementById('rD').onclick=()=>{ rm='D'; document.getElementById('rD').classList.add('on'); document.getElementById('rE').classList.remove('on'); };
+  ringDraw(); document.getElementById('rr').textContent = RT.idle; if(!reduce) requestAnimationFrame(ringStep);
+
+  /* ---------- design challenge ---------- */
+  const JOBS = [
+    ['A bank\'s core links must keep working even if several cables are cut','Mesh','Only mesh has spare paths everywhere.'],
+    ['A tiny lab of 5 PCs on the smallest budget, with the least cable','Bus','One backbone cable, a short drop per PC.'],
+    ['An office that wants easy troubleshooting and to add desks often','Star','Each desk has its own cable; faults are isolated.'],
+    ['A university where PCs sit in department groups across a campus','Tree','Department stars hang off a campus backbone.'],
+    ['A company merging a ring network with several star offices','Hybrid','Combining topologies is exactly what hybrid means.']
+  ];
+  const pick = document.getElementById('pick');
+  pick.innerHTML = JOBS.map((j,i)=>`<div style="padding:10px 0;border-bottom:1px solid var(--line)" data-i="${i}"><b>${j[0]}</b><div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px">${T.map(m=>`<button data-m="${m}" style="min-height:40px;padding:0 12px">${m}</button>`).join('')}</div><div class="why" style="margin-top:6px"></div></div>`).join('');
+  pick.onclick = e=>{ const b=e.target.closest('button'); if(!b) return; const row=b.closest('[data-i]'); if(row.dataset.done) return; row.dataset.done=1;
+    const j = JOBS[+row.dataset.i], ok = b.dataset.m===j[1];
+    row.querySelectorAll('button').forEach(x=>{ x.disabled=true; if(x.dataset.m===j[1]) x.classList.add('on'); }); if(!ok) b.style.borderColor='var(--coral)';
+    const w=row.querySelector('.why'); w.style.display='block'; w.textContent=(ok?'Right. ':'Best answer: '+j[1]+'. ')+j[2]; };
+
+  renderQuiz('quiz', [
+    {q:'In a star topology the hub fails. What happens?', o:['Only one computer stops','The whole network stops','Traffic reroutes automatically','Nothing'], a:1, why:'Every node depends on the hub, so it is the single point of failure.'},
+    {q:'How many cables does a full mesh of 6 computers need?', o:['6','12','15','30'], a:2, why:'n(n−1)/2 = 6×5/2 = 15. Try it in the sandbox.'},
+    {q:'Which topology uses the least cable?', o:['Mesh','Star','Bus','Tree'], a:2, why:'One shared backbone plus short drops.'},
+    {q:'In a token ring, which station may transmit?', o:['Any station at any time','The station holding the token','Only the monitor','The station nearest the hub'], a:1, why:'The token is permission to send; that is why collisions are rare.'},
+    {q:'Delayed token release frees the token…', o:['Right after sending data','After the receiver\'s acknowledgement arrives','Never','Before sending data'], a:1, why:'Early release frees it straight away; delayed waits for the acknowledgement.'},
+    {q:'A tree topology is best described as…', o:['A ring of rings','Stars connected along a bus-like backbone','Every node linked to every node','A single cable'], a:1, why:'A tree is an extension of the bus and star topologies.'}
+  ], 3);
+}
+</script>
+</body></html>

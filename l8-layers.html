@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lecture 8: Layers tie it together</title>
+<meta name="claude:search" content="Interactive capstone lecture 8 of an introductory computer networks course on layered models. Learners step a message down a protocol stack as headers are added, across a switch and router and back up, compare layers to air travel, order the seven OSI layers, explore OSI against TCP/IP, compare connection-oriented and connectionless delivery, sort ideas from earlier lectures into layers and take a final quiz.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head><body>
+<header class="bar" id="bar"><div class="wrap"><a class="brand" href="index.html">Computer Networks</a></div></header>
+
+<style>
+.air{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
+.air button{height:auto;padding:10px;font-weight:500}
+.air button.on{background:var(--g);color:#fff}
+.osi{display:grid;gap:6px}
+.osi button{display:grid;grid-template-columns:2em minmax(0,1fr) auto;gap:8px;align-items:center;text-align:left;height:auto;padding:10px 14px;border:2px solid var(--line)}
+.osi button.on{border-color:var(--g);background:var(--g);color:#fff}
+.osi button small{font-weight:500;opacity:.8}
+.order{display:flex;flex-wrap:wrap;gap:8px}
+.built{display:grid;gap:6px;margin-top:12px}
+.built div{background:var(--g);color:#fff;border-radius:8px;padding:8px 12px;font-weight:600}
+.pk{display:flex;gap:4px;flex-wrap:wrap;margin-top:10px}
+.pk span{width:42px;height:42px;border-radius:8px;display:grid;place-items:center;font-weight:700;color:#00463c}
+</style>
+<div class="hero"><div class="wrap grid">
+  <div>
+    <span class="kicker">Lecture 8 of 8 · capstone</span>
+    <h1>Layers tie it together</h1>
+    <p class="lead" style="color:#d6ebe4">Hosts, cables, radio, switches, routers, apps: a network has many pieces. Layering puts each piece on its own floor, with a clear job, using only the service of the floor below.</p>
+    <p>Try it: step a message from source to destination. Watch each layer wrap it in a header on the way down, and unwrap it on the way up.</p>
+  </div>
+  <div class="stage">
+    <svg id="enc" viewBox="0 0 640 380" role="img" aria-label="Encapsulation across source, switch, router and destination"></svg>
+    <div class="ctrls"><button id="pv">← Back</button><button id="nx" class="hot">Next step →</button><button id="pl">Play</button><span id="sn" style="margin-left:auto;font-size:14px;color:#cfe6de"></span></div>
+    <div class="readout" id="er" aria-live="polite" style="min-height:4.2em"></div>
+  </div>
+</div></div>
+
+<section><div class="wrap two">
+  <div>
+    <h2>Why layer at all? Think of a flight</h2>
+    <p class="lead">An air trip is a stack of services. Each step on departure is undone by a matching step on arrival, and each relies on the step below.</p>
+    <p>Because each layer only promises a service, you can change how it works inside without touching the others. A new gate procedure doesn't change ticketing. A new Wi-Fi standard doesn't change your browser.</p>
+    <p class="mute" id="airT" aria-live="polite">Click a step.</p>
+  </div>
+  <div class="card"><div class="air" id="air"></div></div>
+</div></section>
+
+<section class="alt"><div class="wrap two">
+  <div>
+    <h2>Build the OSI stack</h2>
+    <p class="lead">Click the seven layers from top (7) to bottom (1). A memory aid, top down: <b>A</b>ll <b>P</b>eople <b>S</b>eem <b>T</b>o <b>N</b>eed <b>D</b>ata <b>P</b>rocessing.</p>
+    <div class="order" id="ord"></div>
+    <p id="ordM" aria-live="polite" style="margin-top:12px;font-weight:600"></p>
+  </div>
+  <div class="built" id="built"></div>
+</div></section>
+
+<section><div class="wrap two">
+  <div>
+    <h2>Every layer, and where you met it</h2>
+    <p class="lead">OSI has seven layers; the Internet's TCP/IP stack has five, folding the top three into one application layer. Click a layer.</p>
+    <div class="osi" id="osi"></div>
+  </div>
+  <div class="card" id="lay" aria-live="polite" style="position:sticky;top:80px"></div>
+</div></section>
+
+<section class="alt"><div class="wrap two">
+  <div>
+    <h2>Connection-oriented vs connectionless</h2>
+    <p class="lead">The transport layer offers two kinds of service. Send five packets over a lossy link and compare.</p>
+    <div class="scroll"><table class="stack">
+      <thead><tr><th></th><th>Connection-oriented (TCP)</th><th>Connectionless (UDP)</th></tr></thead>
+      <tbody>
+        <tr><td>Setup</td><td>Connects and authenticates first</td><td>No setup, no authentication</td></tr>
+        <tr><td>Delivery</td><td>Checks each arrival, resends on error</td><td>No guarantee</td></tr>
+        <tr><td>Reliability</td><td>More reliable</td><td>Less reliable, but lighter</td></tr>
+        <tr><td>Interface</td><td>Stream based</td><td>Message based</td></tr>
+      </tbody>
+    </table></div>
+  </div>
+  <div class="card">
+    <div style="display:flex;gap:8px;flex-wrap:wrap"><button id="cT" class="on">Connection-oriented</button><button id="cU">Connectionless</button><button id="cS" style="border-color:var(--coral)">Send 5 packets</button></div>
+    <p class="small mute" style="margin:12px 0 0">Sent</p><div class="pk" id="pkS"></div>
+    <p class="small mute" style="margin:12px 0 0">Received</p><div class="pk" id="pkR"></div>
+    <p id="cM" aria-live="polite" style="margin-top:12px"></p>
+  </div>
+</div></section>
+
+<section><div class="wrap">
+  <h2>Sort the whole course into layers</h2>
+  <p class="lead">Every item comes from an earlier lecture. Which OSI layer does it belong to?</p>
+  <div class="card" id="pick"></div>
+</div></section>
+
+<section class="alt"><div class="wrap">
+  <h2>Final check</h2>
+  <div class="quiz" id="quiz"></div>
+</div></section>
+
+<footer class="next" id="next"></footer>
+
+<script src="course.js"></script>
+<script>
+{
+  boot(8);
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  /* ---------- encapsulation ---------- */
+  const LY = ['Application','Transport','Network','Link','Physical'];
+  const COL = [{x:90,l:'Source',ly:[0,1,2,3,4]},{x:250,l:'Switch',ly:[3,4]},{x:400,l:'Router',ly:[2,3,4]},{x:560,l:'Destination',ly:[0,1,2,3,4]}];
+  const HC = {M:'#e6f5c8',Ht:'#ffd166',Hn:'#7fd1c4',Hl:'#ff9ecb'};
+  const S = [
+    [0,0,['M'],'The application creates a message, M (say, an HTTP request for a web page).','message'],
+    [0,1,['Ht','M'],'Transport adds header Ht (port numbers, sequence numbers). Message + Ht = a segment.','segment'],
+    [0,2,['Hn','Ht','M'],'Network adds header Hn (source and destination IP addresses). Now it is a datagram.','datagram'],
+    [0,3,['Hl','Hn','Ht','M'],'Link adds header Hl (MAC addresses of this hop). Now it is a frame.','frame'],
+    [0,4,['Hl','Hn','Ht','M'],'Physical turns the frame into bits on the wire or in the air: Lecture 2\'s world.','bits'],
+    [1,3,['Hl','Hn','Ht','M'],'The switch only climbs to layer 2. It reads the MAC address in Hl and forwards the frame (Lecture 5).','frame'],
+    [2,2,['Hn','Ht','M'],'The router climbs to layer 3, reads the IP address in Hn and chooses the next network.','datagram'],
+    [2,3,['Hl','Hn','Ht','M'],'The router wraps the datagram in a fresh link header for the next hop, then sends it.','frame'],
+    [3,3,['Hn','Ht','M'],'At the destination, link checks and strips Hl.','datagram'],
+    [3,2,['Ht','M'],'Network strips Hn: yes, this IP address is mine.','segment'],
+    [3,1,['M'],'Transport strips Ht and hands M to the right application by port number.','message'],
+    [3,0,['M'],'The application receives the original message, untouched. Each layer only talked to its peer layer.','message']
+  ];
+  let st = 0, timer = null;
+  const Y = l => 40 + l*64;
+  function drawEnc(){
+    const [c,l,h,t,name] = S[st]; let s = '';
+    COL.forEach((C,ci)=>{
+      s += `<text x="${C.x}" y="370" text-anchor="middle" font-family="Inter" font-size="14" font-weight="700" fill="#e6f5c8">${C.l}</text>`;
+      C.ly.forEach(L=>{ const on = ci===c && L===l; s += `<rect x="${C.x-62}" y="${Y(L)-20}" width="124" height="40" rx="8" fill="${on?'#ff6f59':'#0a4a41'}" stroke="${on?'#fff':'#3d8d80'}" stroke-width="${on?3:1.5}"/><text x="${C.x}" y="${Y(L)+5}" text-anchor="middle" font-family="Inter" font-size="13" font-weight="600" fill="#fff">${LY[L]}</text>`; });
+    });
+    s += `<path d="M90 ${Y(4)+20} L90 340 L560 340 L560 ${Y(4)+20}" fill="none" stroke="#e6f5c8" stroke-width="3" stroke-dasharray="2 5"/>`;
+    s += `<line x1="250" y1="${Y(4)+20}" x2="250" y2="340" stroke="#e6f5c8" stroke-width="3" stroke-dasharray="2 5"/><line x1="400" y1="${Y(4)+20}" x2="400" y2="340" stroke="#e6f5c8" stroke-width="3" stroke-dasharray="2 5"/>`;
+    // packet beside the active box
+    const C = COL[c], w = 30, total = h.length*w, px = c===3 ? C.x-70-total : C.x+68 > 640-total ? C.x-70-total : C.x+68;
+    h.forEach((k,i)=>{ s += `<rect x="${px+i*w}" y="${Y(l)-16}" width="${w-2}" height="32" rx="5" fill="${HC[k]}"/><text x="${px+i*w+(w-2)/2}" y="${Y(l)+5}" text-anchor="middle" font-family="Inter" font-size="12" font-weight="700" fill="#00463c">${k}</text>`; });
+    s += `<text x="${px+total/2}" y="${Y(l)-22}" text-anchor="middle" font-family="Inter" font-size="12" fill="#ffd166">${name}</text>`;
+    document.getElementById('enc').innerHTML = s;
+    document.getElementById('er').textContent = t;
+    document.getElementById('sn').textContent = `Step ${st+1} of ${S.length}`;
+  }
+  const go = d=>{ st = Math.max(0, Math.min(S.length-1, st+d)); drawEnc(); };
+  document.getElementById('nx').onclick = ()=>go(1);
+  document.getElementById('pv').onclick = ()=>go(-1);
+  document.getElementById('pl').onclick = e=>{
+    if(timer){ clearInterval(timer); timer=null; e.target.textContent='Play'; return; }
+    if(st===S.length-1) st = -1;
+    e.target.textContent='Pause'; go(1);
+    timer = setInterval(()=>{ if(st>=S.length-1){ clearInterval(timer); timer=null; e.target.textContent='Play'; return; } go(1); }, 2600);
+  };
+  drawEnc();
+
+  /* ---------- air travel ---------- */
+  const AIR = [['Ticket (purchase)','Ticket (complain)','Like the application layer: the service you actually wanted.'],['Baggage (check)','Baggage (claim)','Hand over and collect your stuff: packaging and unpacking.'],['Gates (load)','Gates (unload)','Getting people on and off the right plane.'],['Runway takeoff','Runway landing','Leaving and arriving at one airport: one hop.'],['Airplane routing','Airplane routing','Steering across many hops, like the network layer. Air traffic control in between does only this.']];
+  document.getElementById('air').innerHTML = '<b>Departure</b><b>Arrival</b>' + AIR.map((a,i)=>`<button data-i="${i}">${a[0]}</button><button data-i="${i}">${a[1]}</button>`).join('');
+  document.getElementById('air').onclick = e=>{ const b=e.target.closest('button'); if(!b) return; const i=+b.dataset.i;
+    document.querySelectorAll('#air button').forEach(x=>x.classList.toggle('on', +x.dataset.i===i)); document.getElementById('airT').innerHTML = `<b>${AIR[i][0]} ↔ ${AIR[i][1]}.</b> ${AIR[i][2]}`; };
+
+  /* ---------- order game ---------- */
+  const OSI = ['Application','Presentation','Session','Transport','Network','Data link','Physical'];
+  let next = 0;
+  function shuffle(a){ a = a.slice(); for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; }
+  function resetOrder(){ next=0; document.getElementById('built').innerHTML=''; document.getElementById('ordM').textContent='';
+    document.getElementById('ord').innerHTML = shuffle(OSI).map(n=>`<button data-n="${n}">${n}</button>`).join(''); }
+  document.getElementById('ord').onclick = e=>{ const b=e.target.closest('button'); if(!b) return;
+    if(b.id==='again'){ resetOrder(); return; }
+    if(b.dataset.n===OSI[next]){ b.disabled=true; b.classList.add('on'); document.getElementById('built').insertAdjacentHTML('beforeend', `<div>${7-next} · ${OSI[next]}</div>`); next++;
+      document.getElementById('ordM').textContent = next===7 ? 'Stack complete, 7 down to 1.' : 'Good. Next one down?';
+      if(next===7) document.getElementById('ord').insertAdjacentHTML('beforeend','<button id="again">Shuffle again</button>');
+    } else if(b.id==='again'){ resetOrder(); }
+    else { document.getElementById('ordM').textContent = `Not yet: "${b.dataset.n}" comes later. Layer ${7-next} is next.`; b.style.borderColor='var(--coral)'; setTimeout(()=>b.style.borderColor='',700); } };
+  resetOrder();
+
+  /* ---------- OSI explorer ---------- */
+  const LAY = [
+    ['Application','Lets the user reach the network.',['Network virtual terminal','File transfer, access and management','Mail services','Directory services'],'Application','HTTP, IMAP, SMTP, DNS',[['Client–server and P2P','l1-foundations.html']]],
+    ['Presentation','Handles the syntax and meaning of data exchanged between systems.',['Translation','Encryption','Compression'],'Application','',[['VPN encryption','l4-scale.html']]],
+    ['Session','The dialogue controller: sets up, maintains and synchronises a conversation.',['Dialogue control','Synchronisation'],'Application','',[]],
+    ['Transport','Delivers the whole message from source process to destination process.',['Service-point (port) addressing','Segmentation and reassembly','Connection control','Flow control','Error control'],'Transport','TCP, UDP',[['Connection-oriented vs connectionless, below','#cS']]],
+    ['Network','Delivers each packet from source to destination, across many networks.',['Logical (IP) addressing','Routing'],'Network','IP, routing protocols',[['Routers','l5-devices.html'],['4G all-IP','l7-mobile.html']]],
+    ['Data link','Makes the physical link look error-free to the layer above.',['Framing','Physical (MAC) addressing','Flow control','Error control','Access control'],'Link','Ethernet, 802.11 Wi-Fi, PPP',[['Switches, bridges, NIC MAC','l5-devices.html'],['Token passing','l3-topology.html']]],
+    ['Physical','Moves raw bits over the medium.',['Interfaces and media','How bits are represented','Data rate and bit timing','Physical topology','Transmission mode','Line configuration'],'Physical','Cables, radio, light',[['Media, modes, multiplexing','l2-media.html'],['Topology, line configuration','l3-topology.html'],['Repeaters, hubs','l5-devices.html']]]
+  ];
+  document.getElementById('osi').innerHTML = LAY.map((L,i)=>`<button data-i="${i}"><b>${7-i}</b><span>${L[0]}</span><small>TCP/IP: ${L[3]}</small></button>`).join('');
+  function showLay(i){ const L = LAY[i]; document.querySelectorAll('#osi button').forEach((b,k)=>b.classList.toggle('on',k===i));
+    document.getElementById('lay').innerHTML = `<span class="tag">OSI layer ${7-i}</span><span class="tag">TCP/IP: ${L[3]}</span><h3 style="font-size:26px;margin-top:8px">${L[0]}</h3><p>${L[1]}</p><b>Concerned with</b><ul>${L[2].map(x=>`<li>${x}</li>`).join('')}</ul>${L[4]?`<p><b>Protocols:</b> ${L[4]}</p>`:''}${L[5].length?`<div class="xfer"><p><b>From this course:</b> ${L[5].map(([t,h])=>`<a href="${h}">${t}</a>`).join(' · ')}</p></div>`:''}`; }
+  document.getElementById('osi').onclick = e=>{ const b=e.target.closest('button'); if(b) showLay(+b.dataset.i); };
+  showLay(3);
+
+  /* ---------- TCP vs UDP ---------- */
+  let cm = 'T';
+  const box = (n,c)=>`<span style="background:${c}">${n}</span>`;
+  function sendPk(){
+    const lost = 1 + Math.floor(Math.random()*4);
+    document.getElementById('pkS').innerHTML = [1,2,3,4,5].map(n=>box(n,'#e6f5c8')).join('');
+    const R = document.getElementById('pkR'), M = document.getElementById('cM');
+    R.innerHTML = [1,2,3,4,5].map(n=>n===lost ? box('✕','#ff6f59') : box(n,'#7fd1c4')).join('');
+    if(cm==='T'){
+      M.textContent = `Packet ${lost} was lost. No acknowledgement came back for it, so the sender resends it…`;
+      setTimeout(()=>{ R.innerHTML = [1,2,3,4,5].map(n=>box(n, n===lost?'#ffd166':'#7fd1c4')).join(''); M.textContent = `All 5 delivered, in order. Packet ${lost} (yellow) arrived on the second try. Reliable, at the cost of extra time and traffic.`; }, reduce?0:1400);
+    } else M.textContent = `Packet ${lost} was lost and nobody noticed. The app gets 4 of 5. Fine for a live video call (one glitchy frame), bad for a bank transfer.`;
+  }
+  document.getElementById('cT').onclick=()=>{ cm='T'; document.getElementById('cT').classList.add('on'); document.getElementById('cU').classList.remove('on'); };
+  document.getElementById('cU').onclick=()=>{ cm='U'; document.getElementById('cU').classList.add('on'); document.getElementById('cT').classList.remove('on'); };
+  document.getElementById('cS').onclick = sendPk;
+
+  /* ---------- sort ---------- */
+  const K = ['7 Application','6 Presentation','5 Session','4 Transport','3 Network','2 Data link','1 Physical'];
+  const JOBS = [
+    ['Fibre-optic cable (Lecture 2)','1 Physical','Media carry raw bits.'],
+    ['A switch reading a MAC address (Lecture 5)','2 Data link','MAC addressing is layer 2.'],
+    ['A router choosing a path by IP address (Lecture 5)','3 Network','Logical addressing and routing.'],
+    ['Resending a lost packet (this lecture)','4 Transport','Error control end to end.'],
+    ['Encrypting data in a VPN (Lecture 4)','6 Presentation','Encryption is a presentation-layer concern.'],
+    ['A web browser talking to a web server (Lecture 1)','7 Application','HTTP and the client–server app.'],
+    ['Star versus bus wiring (Lecture 3)','1 Physical','Physical topology is listed under layer 1.'],
+    ['Keeping a long file transfer synchronised with checkpoints','5 Session','Dialogue control and synchronisation.']
+  ];
+  const pick = document.getElementById('pick');
+  pick.innerHTML = JOBS.map((j,i)=>`<div style="padding:10px 0;border-bottom:1px solid var(--line)" data-i="${i}"><b>${j[0]}</b><div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px">${K.map(m=>`<button data-m="${m}" style="min-height:40px;padding:0 12px">${m}</button>`).join('')}</div><div class="why" style="margin-top:6px"></div></div>`).join('') + '<p id="pS" style="margin:12px 0 0;font-weight:600" aria-live="polite"></p>';
+  let pr=0, pd=0;
+  pick.onclick = e=>{ const b=e.target.closest('button'); if(!b) return; const row=b.closest('[data-i]'); if(row.dataset.done) return; row.dataset.done=1;
+    const j = JOBS[+row.dataset.i], ok = b.dataset.m===j[1]; pr+=ok; pd++;
+    row.querySelectorAll('button').forEach(x=>{ x.disabled=true; if(x.dataset.m===j[1]) x.classList.add('on'); }); if(!ok) b.style.borderColor='var(--coral)';
+    const w=row.querySelector('.why'); w.style.display='block'; w.textContent=(ok?'Right. ':'Answer: '+j[1]+'. ')+j[2];
+    document.getElementById('pS').textContent = `${pr} of ${pd} right` + (pd===JOBS.length?'. Course sorted.':''); };
+
+  renderQuiz('quiz', [
+    {q:'What is the correct name for a transport-layer unit (message + Ht)?', o:['Frame','Datagram','Segment','Bit'], a:2, why:'Message → segment (transport) → datagram (network) → frame (link).'},
+    {q:'Which header does a router read to forward a packet?', o:['Ht','Hn','Hl','None'], a:1, why:'The network header holds the IP addresses routers use.'},
+    {q:'How many layers in OSI, and in the Internet (TCP/IP) stack used in this course?', o:['7 and 4','7 and 5','5 and 7','4 and 4'], a:1, why:'OSI has 7; the Internet stack here has 5: application, transport, network, link, physical.'},
+    {q:'Encryption and compression belong to which OSI layer?', o:['Session','Presentation','Transport','Application'], a:1, why:'Translation, encryption and compression are presentation-layer jobs.'},
+    {q:'A big advantage of layering is…', o:['Fewer cables','A change inside one layer does not affect the others','Faster CPUs','No need for protocols'], a:1, why:'Modularity: like changing the gate procedure without touching ticketing.'},
+    {q:'Which transport service resends lost data?', o:['Connectionless','Connection-oriented','Both','Neither'], a:1, why:'Connection-oriented service checks delivery and resends on error.'},
+    {q:'Hub, switch, router: which layers?', o:['1, 2, 3','2, 2, 3','1, 3, 2','3, 2, 1'], a:0, why:'Physical, data link, network: the ladder from Lecture 5.'}
+  ], 8);
+}
+</script>
+</body></html>

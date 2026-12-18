@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lecture 6: Meet the hardware</title>
+<meta name="claude:search" content="Interactive lecture 6 of an introductory computer networks course: a photo field guide to real network hardware. Learners play a name-that-device photo game, browse photos of modems, routers, switches, hubs, repeaters, access points and network cards with tips for recognising each, compare modem and router, build a home network chain, study real cables and connectors, and take a quiz.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head><body>
+<header class="bar" id="bar"><div class="wrap"><a class="brand" href="index.html">Computer Networks</a></div></header>
+
+<style>
+.ph{position:relative;background:#e9efe9;border-radius:12px;overflow:hidden;aspect-ratio:4/3;display:grid;place-items:center}
+.ph img{width:100%;height:100%;object-fit:cover;display:block}
+.ph.contain img{object-fit:contain;background:#fff}
+.ph .miss{padding:16px;text-align:center;color:#4d5f5b;font-size:14px}
+.ph .miss b{display:block;font:700 20px "Inter Tight",sans-serif;color:#00463c}
+.cr{font-size:12.5px;color:var(--mute);margin-top:6px;min-height:1em}
+.cr a{color:inherit}
+.game .ph{aspect-ratio:16/11;background:#0a4a41}
+.game .ph .miss{color:#cfe6de}.game .ph .miss b{color:#e6f5c8}
+.choices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:12px}
+.choices button.right{background:#1f9d6c;border-color:#1f9d6c;color:#fff}
+.choices button.wrong{background:var(--coral);border-color:var(--coral);color:#fff}
+.dev{display:grid;gap:10px}
+.dev h3{margin:4px 0 0}
+.dev ul{margin:0;padding-left:18px;font-size:15px}
+.chain{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.slot{flex:1 1 120px;min-height:120px;border:3px dashed var(--line);border-radius:12px;display:grid;place-items:center;text-align:center;padding:8px;font-weight:600;color:var(--mute)}
+.slot.ok{border-style:solid;border-color:#1f9d6c;color:var(--ink)}
+.slot.end{border-style:solid;background:var(--bg2);color:var(--ink)}
+.arrow{font:700 24px Inter;color:var(--coral)}
+.pool{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+.pool button{height:auto;padding:8px;display:grid;gap:6px;width:130px;font-weight:600}
+.pool .ph{aspect-ratio:4/3;width:100%}
+.panel{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+</style>
+
+<div class="hero"><div class="wrap grid">
+  <div>
+    <span class="kicker">Lecture 6 of 8</span>
+    <h1>Meet the hardware</h1>
+    <p class="lead" style="color:#d6ebe4">Lecture 5 showed how each box decides where data goes. Now see what the real boxes look like, the kind you'll find on a desk, in a cupboard or on the ceiling, and learn how to tell them apart at a glance.</p>
+    <p>Try it: name the device or cable in each photo. Ten rounds.</p>
+  </div>
+  <div class="stage game">
+    <div class="ph contain" id="gPh"></div>
+    <div class="choices" id="gCh"></div>
+    <div class="ctrls"><span id="gS" style="font-weight:600">Round 1 of 10 · Score 0</span><button id="gN" style="margin-left:auto">Next photo →</button></div>
+    <div class="readout" id="gR" aria-live="polite"></div>
+  </div>
+</div></div>
+
+<section><div class="wrap">
+  <h2>Field guide: seven devices you will actually see</h2>
+  <p class="lead">For each one: what it does, and the clues that give it away.</p>
+  <div class="cards" id="guide" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))"></div>
+  <p class="mute small" style="margin-top:14px">Bridges and gateways rarely come as separate boxes you can point at today. A bridge's job is now done by switches, and your home router also acts as the gateway between your network and the Internet.</p>
+</div></section>
+
+<section class="alt"><div class="wrap two">
+  <div>
+    <h2>Modem or router? The most common mix-up</h2>
+    <p class="lead">They often sit side by side, and some providers ship one box that does both. They do different jobs.</p>
+    <div class="scroll"><table class="stack">
+      <thead><tr><th></th><th>Modem</th><th>Router</th></tr></thead>
+      <tbody>
+        <tr><td>Name means</td><td><b>Mo</b>dulator–<b>dem</b>odulator</td><td>Chooses the route for data</td></tr>
+        <tr><td>Main job</td><td>Converts the provider's line signal (cable, DSL phone line, fibre) into digital Ethernet and back</td><td>Shares that one connection among many devices; joins your network to the Internet</td></tr>
+        <tr><td>Talks to</td><td>Your Internet service provider (ISP)</td><td>Your devices, and the modem</td></tr>
+        <tr><td>Addresses</td><td>Gets one public IP address from the ISP</td><td>Gives private IPs to your devices (DHCP) and shares the public one (NAT)</td></tr>
+        <tr><td>Spot it by</td><td>A coax socket or phone socket, few Ethernet ports, no antennas</td><td>One WAN port plus several LAN ports, usually Wi-Fi antennas</td></tr>
+        <tr><td>Layer</td><td>Mostly physical (layer 1)</td><td>Network (layer 3)</td></tr>
+      </tbody>
+    </table></div>
+  </div>
+  <div style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px">
+    <figure style="margin:0"><div class="ph contain" data-img="modem" data-name="Cable modem"></div><figcaption><b>Cable modem</b><div class="cr" data-cr="modem"></div></figcaption></figure>
+    <figure style="margin:0"><div class="ph contain" data-img="router" data-name="Wi-Fi router"></div><figcaption><b>Wi-Fi router</b><div class="cr" data-cr="router"></div></figcaption></figure>
+  </div>
+</div></section>
+
+<section><div class="wrap">
+  <h2>Read the back of a router</h2>
+  <p class="lead">Most of what a router does is written on its back panel. Click a label.</p>
+  <div class="two">
+    <figure style="margin:0"><div class="ph contain" data-img="routerback" data-name="Router back panel" style="aspect-ratio:16/6"></div><div class="cr" data-cr="routerback"></div></figure>
+    <div>
+      <div class="panel" id="panel"></div>
+      <div class="card" id="panelT" aria-live="polite" style="margin-top:12px"></div>
+    </div>
+  </div>
+</div></section>
+
+<section class="alt"><div class="wrap">
+  <h2>Build a home network</h2>
+  <p class="lead">Put the right boxes between the provider's line and the computers, in order. Click a device to place it in the next empty spot. Two of them are decoys.</p>
+  <div class="chain" id="chain"></div>
+  <div class="pool" id="pool"></div>
+  <p id="buildM" aria-live="polite" style="margin-top:12px;font-weight:600"></p>
+  <button id="buildR">Start again</button>
+</div></section>
+
+<section><div class="wrap two">
+  <div>
+    <h2>Hub or switch? They look like twins</h2>
+    <p class="lead">From the outside both are small boxes with a row of Ethernet ports. The difference is inside: the hub repeats everything to every port, while the switch learns MAC addresses (you tried this in <a href="l5-devices.html">Lecture 5</a>).</p>
+    <p><b>How to tell them apart:</b> read the label ("hub" or "switch"), look for "10/100/1000" or "Gigabit" (hubs never reached gigabit), and look for full-duplex (FDX) lights. A collision (COL) light means a hub. Hubs are now mostly found in old labs and museums.</p>
+  </div>
+  <div style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px">
+    <figure style="margin:0"><div class="ph" data-img="hub" data-name="Ethernet hub"></div><figcaption><b>Hub</b> (8-port, 10/100)<div class="cr" data-cr="hub"></div></figcaption></figure>
+    <figure style="margin:0"><div class="ph" data-img="switch" data-name="Ethernet switch"></div><figcaption><b>Switch</b> (5-port gigabit)<div class="cr" data-cr="switch"></div></figcaption></figure>
+  </div>
+</div></section>
+
+<section class="alt"><div class="wrap">
+  <h2>Real cables and their connectors</h2>
+  <p class="lead">The guided media from <a href="l2-media.html">Lecture 2</a>, photographed. The connector on the end is often the fastest way to identify a cable.</p>
+  <div class="cards" id="cables" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr))"></div>
+</div></section>
+
+<section><div class="wrap">
+  <h2>Check yourself</h2>
+  <div class="quiz" id="quiz"></div>
+</div></section>
+
+<section class="alt" id="credits"><div class="wrap">
+  <h2>Photo credits</h2>
+  <p class="mute small">Photos come from Wikimedia Commons under the free licences listed below. Each links to its source page.</p>
+  <ul id="crList" class="small"></ul>
+</div></section>
+
+<footer class="next" id="next"></footer>
+
+<script src="course.js"></script>
+<script>
+{
+  boot(6);
+  let CR = {};
+  const esc = s => String(s).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  /* photo box: real photo if present, otherwise a labelled placeholder */
+  function photo(el){
+    const k = el.dataset.img, name = el.dataset.name || k;
+    el.innerHTML = `<img src="img/${k}.jpg" alt="${esc(name)}" loading="lazy">`;
+    el.querySelector('img').onerror = ()=>{ el.innerHTML = `<div class="miss"><b>${esc(name)}</b>Photo not added yet</div>`; };
+  }
+  function credit(el){ const c = CR[el.dataset.cr]; el.innerHTML = c ? `Photo: ${esc(c.author)} · <a href="${esc(c.page)}">${esc(c.license)}</a>` : ''; }
+  function paintAll(root=document){ root.querySelectorAll('[data-img]').forEach(photo); root.querySelectorAll('[data-cr]').forEach(credit); }
+
+  /* ---------- field guide ---------- */
+  const DEV = [
+    {k:'modem', n:'Modem', l:'Layer 1', job:'Converts the signal on your provider\'s line into Ethernet your devices understand, and back again.', spot:['Coax screw socket (cable) or phone socket (DSL)','Lights labelled DS/US, Online or DSL','Usually only one Ethernet port','No antennas']},
+    {k:'router', n:'Router', l:'Layer 3', job:'Joins your home or office network to the Internet and picks routes using IP addresses.', spot:['One port marked WAN or Internet, often a different colour','Several LAN ports','Wi-Fi antennas on most home models','A Wi-Fi name and password sticker underneath']},
+    {k:'switch', n:'Switch', l:'Layer 2', job:'Connects many wired devices in a LAN and sends each frame only to its destination.', spot:['Rows of identical Ethernet ports, 5 to 48','A green or amber light above each port','No antennas, no WAN port','Label says "switch", often "Gigabit"']},
+    {k:'hub', n:'Hub', l:'Layer 1', job:'Connects devices but repeats every signal to every port.', spot:['Looks like a small switch','Label says "hub"; speed 10 or 10/100 only','Often a "COL" (collision) light','Rare today: mostly replaced by switches']},
+    {k:'repeater', n:'Repeater / Wi-Fi extender', l:'Layer 1', job:'Picks up a weak signal and sends it out again, stronger, to reach further.', spot:['Plugs straight into a wall socket','Signal-strength lights','Sits halfway between the router and the dead zone']},
+    {k:'ap', n:'Access point', l:'Layer 2', job:'Gives a wired network a Wi-Fi radio so wireless devices can join it.', spot:['Antennas but only one or two Ethernet ports','No WAN port','In offices: a flat disc on the ceiling']},
+    {k:'nic', n:'Network interface card (NIC)', l:'Layers 1–2', job:'The card inside a computer that connects it to the network. Has its own MAC address.', spot:['A circuit board with an Ethernet socket on its metal bracket','Built into most laptops and motherboards today','Wireless NICs have small antennas']}
+  ];
+  document.getElementById('guide').innerHTML = DEV.map(d=>`<div class="card dev"><div class="ph contain" data-img="${d.k}" data-name="${d.n}"></div><div class="cr" data-cr="${d.k}"></div><span class="tag" style="justify-self:start">${d.l}</span><h3>${d.n}</h3><p style="margin:0">${d.job}</p><b class="small">Spot it by</b><ul>${d.spot.map(s=>`<li>${s}</li>`).join('')}</ul></div>`).join('');
+
+  /* ---------- cables ---------- */
+  const CAB = [
+    {k:'coax', n:'Coaxial cable', t:'Cut open: copper core, white insulator, braided shield, outer jacket. The same four layers as the Lecture 2 diagram.', c:'Connector: F-type (screw-on, TV and cable modems) or BNC (twist-lock).'},
+    {k:'rg59', n:'Coax, labelled (RG-59)', t:'A: outer jacket · B: braided shield · C: dielectric insulator · D: central conductor.', c:'Used for CCTV and cable TV.'},
+    {k:'utp', n:'UTP, Category 5e', t:'Four twisted pairs, no shielding. The standard office LAN cable.', c:'Connector: RJ45 (8P8C).'},
+    {k:'stp', n:'Shielded twisted pair (foiled)', t:'The same twisted pairs, wrapped in foil to block interference.', c:'Connector: shielded RJ45 with a metal shell.'},
+    {k:'fiber', n:'Optical fibre', t:'Light travels through a glass core thinner than a hair.', c:'Connectors: LC (small, clip) and SC (square, push-pull).'},
+    {k:'fiberbundle', n:'Fibre strands carrying light', t:'Each strand guides light by bouncing it off its cladding.', c:'Backbones bundle dozens to hundreds of strands.'},
+    {k:'rj45', n:'RJ45 connector', t:'Eight gold contacts for the eight wires of a twisted-pair cable.', c:'Fits Ethernet ports on PCs, switches and routers.'},
+    {k:'lcsc', n:'LC and SC fibre connectors', t:'LC on the left, SC on the right.', c:'Found on fibre switches, patch panels and home fibre boxes.'}
+  ];
+  document.getElementById('cables').innerHTML = CAB.map(c=>`<div class="card dev"><div class="ph contain" data-img="${c.k}" data-name="${c.n}"></div><div class="cr" data-cr="${c.k}"></div><h3>${c.n}</h3><p style="margin:0">${c.t}</p><p class="mute small" style="margin:0">${c.c}</p></div>`).join('');
+
+  /* ---------- back panel ---------- */
+  const PANEL = [
+    ['WAN / Internet port','Connects to the modem (or the fibre box). Only one, often blue or yellow. This is where your network meets the Internet.'],
+    ['LAN ports','Usually four. Plug in PCs, a printer or a switch. Behind them the router has a small built-in switch (Lecture 5).'],
+    ['Power','The DC power input from the adapter.'],
+    ['Reset','A pinhole button. Hold it for about 10 seconds to restore factory settings.'],
+    ['WPS button','Pairs a Wi-Fi device without typing the password. Convenient, but often turned off for security.'],
+    ['Antennas','Wi-Fi radios, usually 2.4 GHz and 5 GHz: the radio waves and microwaves from Lecture 2.']
+  ];
+  const pn = document.getElementById('panel');
+  pn.innerHTML = PANEL.map((p,i)=>`<button data-i="${i}">${p[0]}</button>`).join('');
+  function showP(i){ pn.querySelectorAll('button').forEach((b,k)=>b.classList.toggle('on',k===i)); document.getElementById('panelT').innerHTML = `<h3>${PANEL[i][0]}</h3><p style="margin:0">${PANEL[i][1]}</p>`; }
+  pn.onclick = e=>{ const b=e.target.closest('button'); if(b) showP(+b.dataset.i); };
+  showP(0);
+
+  /* ---------- build a home network ---------- */
+  const ORDER = ['modem','router','switch'], NAMES = {modem:'Modem',router:'Router',switch:'Switch',hub:'Hub',repeater:'Repeater'};
+  let placed = [];
+  function drawBuild(){
+    const slots = ORDER.map((k,i)=>`<div class="slot${placed[i]?' ok':''}">${placed[i] ? `<span><div class="ph contain" data-img="${placed[i]}" data-name="${NAMES[placed[i]]}" style="width:110px"></div>${NAMES[placed[i]]}</span>` : `Spot ${i+1}`}</div>`);
+    document.getElementById('chain').innerHTML = '<div class="slot end">Provider\'s line<br>(cable / DSL)</div><span class="arrow">→</span>' + slots.join('<span class="arrow">→</span>') + '<span class="arrow">→</span><div class="slot end">Desktop PCs<br>and printer</div>';
+    document.getElementById('pool').innerHTML = ['switch','hub','modem','repeater','router'].filter(k=>!placed.includes(k)).map(k=>`<button data-k="${k}"><div class="ph contain" data-img="${k}" data-name="${NAMES[k]}"></div>${NAMES[k]}</button>`).join('');
+    paintAll(document.getElementById('chain').parentNode);
+  }
+  const WHY = {
+    modem:'The modem must come first: it is the only box that understands the provider\'s line.',
+    router:'Next comes the router: it shares the modem\'s single connection and gives every device a private IP.',
+    switch:'Finally a switch gives the router more wired ports for the PCs and printer.',
+    hub:'A hub would work but floods every frame to every port. A switch is the modern choice.',
+    repeater:'A repeater boosts a weak signal. It doesn\'t belong in this short wired chain.'
+  };
+  document.getElementById('pool').addEventListener('click', e=>{
+    const b = e.target.closest('button'); if(!b) return; const k = b.dataset.k, i = placed.length, m = document.getElementById('buildM');
+    if(k===ORDER[i]){ placed.push(k); m.textContent = WHY[k] + (placed.length===3 ? ' Network built.' : ''); drawBuild(); }
+    else m.textContent = (ORDER.includes(k) ? `Not yet: the ${NAMES[k].toLowerCase()} goes in spot ${ORDER.indexOf(k)+1}. ` : '') + (WHY[k] && !ORDER.includes(k) ? WHY[k] : `Spot ${i+1} needs something else.`);
+  });
+  document.getElementById('buildR').onclick = ()=>{ placed=[]; document.getElementById('buildM').textContent=''; drawBuild(); };
+
+  /* ---------- name-that-device game ---------- */
+  const POOL = [
+    ['modem','Modem'],['router','Router'],['switch','Switch'],['hub','Hub'],['repeater','Repeater / extender'],['ap','Access point'],['nic','Network card (NIC)'],
+    ['coax','Coaxial cable'],['utp','UTP cable'],['fiber','Optical fibre'],['rj45','RJ45 connector'],['switchrack','Rack of switches']
+  ];
+  const HINT = {modem:'The coax socket on the back is the giveaway.',router:'Antennas plus a WAN port: a router.',switch:'A row of identical ports with link lights.',hub:'Looks like a switch, but the label says hub.',repeater:'Plugs into the wall halfway to the dead zone.',ap:'Antennas but no WAN port: an access point.',nic:'A card with an Ethernet socket on its bracket.',coax:'Copper core, insulator, braid, jacket.',utp:'Twisted pairs, no shield.',fiber:'Light through glass.',rj45:'Eight gold contacts.',switchrack:'Rack-mounted switches with patch cables, as in a server room.'};
+  let round = 0, score = 0, order = [], answered = false;
+  function shuffle(a){ a=a.slice(); for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; }
+  function newGame(){ order = shuffle(POOL).slice(0,10); round = 0; score = 0; showRound(); }
+  function showRound(){
+    answered = false; const [k,n] = order[round];
+    const ph = document.getElementById('gPh'); ph.dataset.img = k; ph.dataset.name = 'Mystery photo'; photo(ph);
+    const opts = shuffle([[k,n], ...shuffle(POOL.filter(p=>p[0]!==k)).slice(0,3)]);
+    document.getElementById('gCh').innerHTML = opts.map(o=>`<button data-k="${o[0]}">${o[1]}</button>`).join('');
+    document.getElementById('gS').textContent = `Round ${round+1} of ${order.length} · Score ${score}`;
+    document.getElementById('gR').textContent = '';
+    document.getElementById('gN').textContent = 'Next photo →';
+  }
+  document.getElementById('gCh').onclick = e=>{
+    const b = e.target.closest('button'); if(!b || answered) return; answered = true;
+    const k = order[round][0], ok = b.dataset.k===k; score += ok;
+    document.querySelectorAll('#gCh button').forEach(x=>{ x.disabled = true; if(x.dataset.k===k) x.classList.add('right'); else if(x===b) x.classList.add('wrong'); });
+    document.getElementById('gR').textContent = (ok?'Correct. ':`It's ${order[round][1].toLowerCase()}. `) + HINT[k];
+    document.getElementById('gS').textContent = `Round ${round+1} of ${order.length} · Score ${score}`;
+    if(round===order.length-1) document.getElementById('gN').textContent = `Play again (final score ${score}/10)`;
+  };
+  document.getElementById('gN').onclick = ()=>{ if(round>=order.length-1) newGame(); else { round++; showRound(); } };
+  newGame();
+
+  /* ---------- credits ---------- */
+  function renderCredits(){
+    const L = document.getElementById('crList'), ks = Object.keys(CR);
+    L.innerHTML = ks.length ? ks.map(k=>{ const c = CR[k]; return `<li><a href="${esc(c.page)}">${esc(c.file)}</a> by ${esc(c.author)}, ${c.licenseUrl?`<a href="${esc(c.licenseUrl)}">${esc(c.license)}</a>`:esc(c.license)}</li>`; }).join('') : '<li>Credits appear here once the photos are added.</li>';
+    document.querySelectorAll('[data-cr]').forEach(credit);
+  }
+  paintAll(); drawBuild(); renderCredits();
+  fetch('img/credits.json').then(r=>r.ok?r.json():{}).then(j=>{ CR = j||{}; renderCredits(); }).catch(()=>{});
+
+  renderQuiz('quiz', [
+    {q:'A box has a coax screw socket, a single Ethernet port and lights labelled DS and US. It is most likely a…', o:['Switch','Cable modem','Access point','Hub'], a:1, why:'The coax line from the provider goes into a cable modem.'},
+    {q:'Which port on a router connects to the modem?', o:['Any LAN port','The WAN / Internet port','The console port','The USB port'], a:1, why:'WAN = wide area network: the side facing the Internet.'},
+    {q:'A device plugged into a wall socket in the hallway to reach a bedroom with weak Wi-Fi is a…', o:['Router','Repeater / Wi-Fi extender','NIC','Switch'], a:1, why:'It re-sends the signal further: a repeater.'},
+    {q:'Which device gives private IP addresses to home devices and shares one public IP?', o:['Modem','Router','Hub','Repeater'], a:1, why:'The router runs DHCP and NAT.'},
+    {q:'A flat disc on an office ceiling with one Ethernet cable going into it is probably a…', o:['Access point','Modem','Hub','Gateway'], a:0, why:'Ceiling access points provide Wi-Fi for the wired office network.'},
+    {q:'What is the quickest way to tell a hub from a switch?', o:['Colour of the case','Number of ports','The label and speed: hubs say "hub" and stop at 10/100','Whether it has a power cable'], a:2, why:'They look alike; the label, gigabit support and a collision light are the clues.'},
+    {q:'A connector with eight gold contacts on the end of a twisted-pair cable is…', o:['LC','SC','RJ45','F-type'], a:2, why:'RJ45 (8P8C) is the Ethernet connector.'}
+  ], 6);
+}
+</script>
+</body></html>

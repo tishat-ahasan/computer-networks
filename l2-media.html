@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lecture 2: How bits travel</title>
+<meta name="claude:search" content="Interactive lecture 2 of an introductory computer networks course on transmission. Learners send messages in simplex, half-duplex and full-duplex modes, open cross-sections of coaxial, twisted-pair and fibre-optic cable, slide across the radio, microwave and infrared spectrum, pick the right medium for scenarios, watch FDM and TDM multiplexing, and take a quiz.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head><body>
+<header class="bar" id="bar"><div class="wrap"><a class="brand" href="index.html">Computer Networks</a></div></header>
+
+<div class="hero"><div class="wrap grid">
+  <div>
+    <span class="kicker">Lecture 2 of 8</span>
+    <h1>How bits travel</h1>
+    <p class="lead" style="color:#d6ebe4">Lecture 1 said a network needs an interconnection. This lecture opens it up: which direction data may flow, what it flows through, and how many conversations can share one line.</p>
+    <p>Try it: pick a mode, then press both send buttons quickly.</p>
+  </div>
+  <div class="stage">
+    <svg id="tm" viewBox="0 0 600 260" role="img" aria-label="Two devices exchanging data"></svg>
+    <div class="ctrls">
+      <button data-m="simplex">Simplex</button><button data-m="half" class="on">Half-duplex</button><button data-m="full">Full-duplex</button>
+    </div>
+    <div class="ctrls">
+      <button id="sA" class="hot">Send from A →</button><button id="sB" class="hot">← Send from B</button>
+    </div>
+    <div class="readout" id="tmr" aria-live="polite"></div>
+  </div>
+</div></div>
+
+<section><div class="wrap">
+  <h2>Three transmission modes</h2>
+  <p class="lead">A transmission mode is the rule for which way data may move between two connected devices.</p>
+  <div class="cards">
+    <div class="card"><h3>Simplex</h3><p class="mute">One direction only, forever.</p><p style="margin:0">Keyboard to computer, a TV broadcast.</p></div>
+    <div class="card"><h3>Half-duplex</h3><p class="mute">Both directions, but one at a time.</p><p style="margin:0">Walkie-talkie: "over".</p></div>
+    <div class="card"><h3>Full-duplex</h3><p class="mute">Both directions at the same time.</p><p style="margin:0">A phone call. Modern switches do this too (Lecture 5).</p></div>
+  </div>
+</div></section>
+
+<section class="alt"><div class="wrap">
+  <h2>Guided or unguided: wires versus air</h2>
+  <p class="lead">When choosing a medium, weigh four things: data rate, cost and ease of installation, resistance to the environment, and distance.</p>
+  <div class="scroll"><table class="stack">
+    <thead><tr><th></th><th>Guided (bounded)</th><th>Unguided (unbounded)</th></tr></thead>
+    <tbody>
+      <tr><td>Carrier</td><td>Physical wire or fibre</td><td>Electromagnetic waves through air or space</td></tr>
+      <tr><td>Speed</td><td>Higher</td><td>Lower</td></tr>
+      <tr><td>Security</td><td>More secure: you must touch the cable</td><td>Less secure: anyone in range can listen</td></tr>
+      <tr><td>Distance</td><td>Shorter runs</td><td>Longer reach</td></tr>
+      <tr><td>Examples</td><td>Twisted pair (CAT5), coaxial, optical fibre</td><td>Radio, microwave, infrared</td></tr>
+    </tbody>
+  </table></div>
+</div></section>
+
+<section><div class="wrap two">
+  <div>
+    <h2>Inside the cable</h2>
+    <p class="lead">Choose a cable to see its cross-section and what it is good at.</p>
+    <div class="ctrls" style="display:flex;flex-wrap:wrap;gap:8px" id="cabBtns"></div>
+    <div id="cabTxt" style="margin-top:16px"></div>
+  </div>
+  <div>
+    <div style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px">
+      <div class="card" style="background:#06352e;border-color:#0e6b5d;padding:10px"><svg id="cab" viewBox="0 0 400 260" style="width:100%;height:auto;display:block" role="img" aria-label="Cable cross-section"></svg><p class="small" style="color:#cfe6de;margin:6px 0 0">Diagram</p></div>
+      <figure style="margin:0"><div id="cabPh" style="aspect-ratio:400/280;border-radius:14px;overflow:hidden;background:var(--bg2);display:grid;place-items:center"></div><figcaption class="small mute" id="cabCr">Real photo</figcaption></figure>
+    </div>
+    <div class="xfer"><p>More real photos of cables and their connectors (RJ45, LC, SC) are in <a href="l6-hardware.html">Lecture 6</a>.</p></div>
+    <h3 style="margin-top:20px">How they compare</h3>
+    <div class="bars" id="cabBars"></div>
+    <p class="small mute">Scores out of 5: Low = 1, Moderate = 3, High = 4, Very high = 5.</p>
+  </div>
+</div></section>
+
+<section class="alt"><div class="wrap two">
+  <div>
+    <h2>Through the air: slide the frequency</h2>
+    <p class="lead">Unguided media differ mainly by frequency. Higher frequency means more data, but the wave stops at walls and needs a clear line of sight.</p>
+    <label for="fq"><b id="fqL"></b></label>
+    <input type="range" id="fq" min="0" max="100" value="20" aria-describedby="fqInfo">
+    <div id="fqInfo" class="card" aria-live="polite"></div>
+  </div>
+  <div class="card" style="background:#06352e;border-color:#0e6b5d"><svg id="wave" viewBox="0 0 400 260" style="width:100%;height:auto;display:block" role="img" aria-label="A wave meeting a wall"></svg></div>
+</div></section>
+
+<section><div class="wrap">
+  <h2>Engineer's choice</h2>
+  <p class="lead">Pick the best medium for each job. You get one try per row.</p>
+  <div class="card" id="pick"></div>
+</div></section>
+
+<section class="alt"><div class="wrap two">
+  <div>
+    <h2>Multiplexing: many talkers, one channel</h2>
+    <p class="lead">A multiplexer splits one physical channel into many logical channels, so several independent signals travel at once.</p>
+    <p><b>FDM</b> (frequency-division) gives each user their own slice of the bandwidth, all the time. Think of FM radio stations.</p>
+    <p><b>TDM</b> (time-division) gives each user the whole bandwidth, but only during their own time slot, in turn.</p>
+    <div class="xfer"><p>Mobile networks are built on these ideas: 1G used FDMA, 2G used TDMA, 4G uses OFDMA. See <a href="l7-mobile.html">Lecture 7</a>.</p></div>
+  </div>
+  <div class="stage">
+    <svg id="mux" viewBox="0 0 600 260" role="img" aria-label="Three users sharing a channel"></svg>
+    <div class="ctrls"><button id="xF" class="on">FDM</button><button id="xT">TDM</button></div>
+    <div class="readout" id="muxr"></div>
+  </div>
+</div></section>
+
+<section><div class="wrap">
+  <h2>Check yourself</h2>
+  <div class="quiz" id="quiz"></div>
+</div></section>
+
+<footer class="next" id="next"></footer>
+
+<script src="course.js"></script>
+<script>
+{
+  boot(2);
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  /* ---------- transmission modes ---------- */
+  const tm = document.getElementById('tm'), tmr = document.getElementById('tmr');
+  let mode = 'half', pk = [];
+  const TXT = {simplex:'Simplex: A can only send, B can only receive. Like a keyboard and a computer.', half:'Half-duplex: either side may send, but not both at once. Press both buttons fast and B has to wait.', full:'Full-duplex: both sides send at the same time on separate paths. Like a phone call.'};
+  function devs(){
+    const box = (x,l)=>`<rect x="${x}" y="80" width="90" height="70" rx="10" fill="#e6f5c8"/><rect x="${x+30}" y="150" width="30" height="10" fill="#e6f5c8"/><text x="${x+45}" y="125" text-anchor="middle" font-family="Inter" font-weight="700" font-size="28" fill="#00463c">${l}</text>`;
+    const lanes = mode==='full' ? '<line x1="120" y1="100" x2="480" y2="100" stroke="#3d8d80" stroke-width="6"/><line x1="120" y1="130" x2="480" y2="130" stroke="#3d8d80" stroke-width="6"/>' : '<line x1="120" y1="115" x2="480" y2="115" stroke="#3d8d80" stroke-width="8"/>';
+    const arrow = mode==='simplex' ? '<text x="300" y="70" text-anchor="middle" font-family="Inter" font-size="15" fill="#cfe6de">A → B only</text>' : mode==='half' ? '<text x="300" y="70" text-anchor="middle" font-family="Inter" font-size="15" fill="#cfe6de">one way at a time</text>' : '<text x="300" y="70" text-anchor="middle" font-family="Inter" font-size="15" fill="#cfe6de">both ways at once</text>';
+    return box(30,'A') + box(480,'B') + lanes + arrow;
+  }
+  function drawTM(){
+    tm.innerHTML = devs() + pk.map(p=>{ const x = p.dir>0 ? 120+360*p.p : 480-360*p.p; const y = mode==='full' ? (p.dir>0?100:130) : 115; return `<rect x="${x-14}" y="${y-10}" width="28" height="20" rx="4" fill="${p.dir>0?'#ffd166':'#ff6f59'}"/>`; }).join('');
+  }
+  function send(dir){
+    if(mode==='simplex' && dir<0){ tmr.innerHTML = '<b style="color:#ff6f59">Blocked.</b> In simplex, B cannot send at all.'; return; }
+    if(mode==='half' && pk.some(p=>p.dir!==dir)){ tmr.innerHTML = '<b style="color:#ff6f59">Line busy.</b> In half-duplex, '+(dir>0?'A':'B')+' must wait until the other side finishes.'; return; }
+    pk.push({dir, p:0}); tmr.textContent = TXT[mode];
+    if(reduce){ pk=[]; tmr.textContent = (dir>0?'A':'B')+' sent a message. '+TXT[mode]; }
+  }
+  function loop(){ pk.forEach(p=>p.p+=0.012); pk = pk.filter(p=>p.p<1); drawTM(); requestAnimationFrame(loop); }
+  document.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{ mode=b.dataset.m; pk=[]; document.querySelectorAll('[data-m]').forEach(x=>x.classList.toggle('on',x===b)); tmr.textContent=TXT[mode]; drawTM(); });
+  document.getElementById('sA').onclick=()=>send(1);
+  document.getElementById('sB').onclick=()=>send(-1);
+  tmr.textContent = TXT[mode]; drawTM(); if(!reduce) requestAnimationFrame(loop);
+
+  /* ---------- cable explorer ---------- */
+  const CAB = {
+    coax:{name:'Coaxial', parts:['Inner conductor: copper, carries the signal','Insulating layer: dielectric around the conductor','Metallic shield: braid or foil that blocks electromagnetic interference (EMI)','Outer plastic jacket: protection'], pro:['High bandwidth','Good noise immunity','Easy to install and expand','Inexpensive'], con:['One cable failure can take down the whole network'], use:'Cable TV, CCTV. Comes as baseband or broadband.',
+      s:{EMI:4,Cost:3,Rate:3,Flex:1},
+      svg:'<circle cx="200" cy="130" r="105" fill="#2b2b2b"/><circle cx="200" cy="130" r="88" fill="#b0b8b4"/><circle cx="200" cy="130" r="78" fill="#f4f4ee"/><circle cx="200" cy="130" r="22" fill="#d9822b"/>'},
+    utp:{name:'UTP (unshielded twisted pair)', parts:['2 to 4 pairs of copper wires twisted together','No shielding between or around the pairs','Plastic outer sheath'], pro:['Cheap','Easy to install','Flexible','High data rates (Cat 5e, 6, 6a)'], con:['Little protection from EMI'], use:'Office LANs and telephone lines.',
+      s:{EMI:1,Cost:1,Rate:4,Flex:4},
+      svg:'<circle cx="200" cy="130" r="105" fill="#3a7bd5"/><circle cx="200" cy="130" r="96" fill="#eaf0f6"/>'+[[160,95,'#ff8c00'],[240,95,'#2e9d4b'],[160,165,'#1f5fbf'],[240,165,'#7b4a2a']].map(([x,y,c])=>`<circle cx="${x-14}" cy="${y}" r="16" fill="${c}"/><circle cx="${x+14}" cy="${y}" r="16" fill="#fff" stroke="${c}" stroke-width="6"/>`).join('')},
+    stp:{name:'STP (shielded twisted pair)', parts:['Twisted copper pairs, like UTP','Foil or braid shielding around pairs and/or the cable','Outer jacket'], pro:['Very high EMI protection','Higher data rates than UTP'], con:['Expensive','Harder to install','Stiff, less flexible'], use:'Places with lots of electrical noise: factories, near heavy machinery.',
+      s:{EMI:5,Cost:4,Rate:5,Flex:1},
+      svg:'<circle cx="200" cy="130" r="105" fill="#2b2b2b"/><circle cx="200" cy="130" r="94" fill="#b0b8b4"/><circle cx="200" cy="130" r="86" fill="#eaf0f6"/>'+[[160,100,'#ff8c00'],[240,100,'#2e9d4b'],[160,160,'#1f5fbf'],[240,160,'#7b4a2a']].map(([x,y,c])=>`<circle cx="${x}" cy="${y}" r="30" fill="#c9ced2" stroke="#8c9399" stroke-width="3"/><circle cx="${x-12}" cy="${y}" r="11" fill="${c}"/><circle cx="${x+12}" cy="${y}" r="11" fill="#fff" stroke="${c}" stroke-width="4"/>`).join('')},
+    fiber:{name:'Optical fibre', parts:['Glass core: carries pulses of light','Cladding: bounces the light back into the core','Protective coating and jacket'], pro:['Huge capacity and bandwidth','Light weight','Very little signal loss over distance','Immune to EMI','Resists corrosion'], con:['Difficult to install and maintain','High cost','Fragile'], use:'Network backbones, cable TV trunks, LANs.',
+      s:{EMI:5,Cost:5,Rate:5,Flex:2},
+      svg:'<circle cx="200" cy="130" r="105" fill="#1f1f1f"/><circle cx="200" cy="130" r="70" fill="#5a6c74"/><circle cx="200" cy="130" r="45" fill="#bfe3ef"/><circle cx="200" cy="130" r="14" fill="#fff6a8"><animate attributeName="r" values="10;18;10" dur="1.4s" repeatCount="indefinite"/></circle>'}
+  };
+  const cabB = document.getElementById('cabBtns');
+  cabB.innerHTML = Object.entries(CAB).map(([k,c])=>`<button data-c="${k}">${c.name.split(' (')[0]}</button>`).join('');
+  function showCab(k){
+    const c = CAB[k];
+    cabB.querySelectorAll('button').forEach(b=>b.classList.toggle('on', b.dataset.c===k));
+    document.getElementById('cab').innerHTML = c.svg;
+    const ph = document.getElementById('cabPh'); ph.innerHTML = `<img src="img/${k}.jpg" alt="Photo of ${c.name}" style="width:100%;height:100%;object-fit:cover;display:block">`;
+    ph.querySelector('img').onerror = ()=>{ ph.innerHTML = '<span class="small mute" style="padding:10px;text-align:center">Photo not added yet</span>'; };
+    const cr = (window.CABCR||{})[k]; document.getElementById('cabCr').innerHTML = cr ? `Photo: ${cr.author.replace(/[<>&]/g,'')} · <a href="${cr.page}">${cr.license.replace(/[<>&]/g,'')}</a>` : 'Real photo';
+    document.getElementById('cabTxt').innerHTML = `<h3>${c.name}</h3><ol style="padding-left:20px">${c.parts.map(p=>`<li>${p}</li>`).join('')}</ol><div class="pc"><div class="p"><b>Strengths</b><ul>${c.pro.map(p=>`<li>${p}</li>`).join('')}</ul></div><div class="c"><b>Weaknesses</b><ul>${c.con.map(p=>`<li>${p}</li>`).join('')}</ul></div></div><p style="margin-top:12px"><b>Used for:</b> ${c.use}</p>`;
+    const L = {EMI:'EMI shield',Cost:'Cost',Rate:'Data rate',Flex:'Flexibility'};
+    document.getElementById('cabBars').innerHTML = Object.keys(L).map(m=>`<div class="brow"><span>${L[m]}</span><div class="btrack"><div class="bfill" style="width:${c.s[m]*20}%;background:${m==='Cost'?'var(--coral)':'var(--g)'}"></div></div><span class="v">${c.s[m]} / 5</span></div>`).join('');
+  }
+  cabB.onclick = e=>{ const b=e.target.closest('button'); if(b) showCab(b.dataset.c); };
+  showCab('coax');
+  fetch('img/credits.json').then(r=>r.ok?r.json():{}).then(j=>{ window.CABCR=j; const on = cabB.querySelector('button.on'); if(on) showCab(on.dataset.c); }).catch(()=>{});
+
+  /* ---------- spectrum slider ---------- */
+  const fq = document.getElementById('fq');
+  const fOf = v => 3e3 * Math.pow(4e14/3e3, v/100); // 3 kHz … 400 THz, log scale
+  const fmt = f => f>=1e12 ? (f/1e12).toFixed(f<1e13?1:0)+' THz' : f>=1e9 ? (f/1e9).toFixed(f<1e10?1:0)+' GHz' : f>=1e6 ? (f/1e6).toFixed(f<1e7?1:0)+' MHz' : (f/1e3).toFixed(0)+' kHz';
+  function band(f){
+    if(f<1e9) return {n:'Radio waves',r:'3 kHz – 1 GHz',dir:'Omnidirectional: spreads in all directions',wall:true,range:'Long',use:'AM/FM radio, TV, maritime radio, cordless phones, paging. Good for multicasting: one sender, many listeners.'};
+    if(f<3e11) return {n:'Microwaves',r:'1 – 300 GHz',dir:'Line of sight: antennas must see each other',wall:false,range:'Long, using towers or satellites',use:'Terrestrial and satellite links, long-distance telephone carrying thousands of voice channels. Costly, and parts of the band need a licence.'};
+    return {n:'Infrared',r:'300 GHz – 400 THz',dir:'Line of sight, short range',wall:false,range:'Short: inside one room',use:'Remote controls; IrDA links between keyboards, mice, PCs and printers. Walls stop it, so neighbouring rooms do not interfere.'};
+  }
+  function drawWave(){
+    const f = fOf(+fq.value), b = band(f), k = 3 + fq.value/7;
+    document.getElementById('fqL').textContent = 'Frequency: ' + fmt(f);
+    document.getElementById('fqInfo').innerHTML = `<h3>${b.n} <span class="mute small">(${b.r})</span></h3><p style="margin:0 0 6px"><b>Direction:</b> ${b.dir}</p><p style="margin:0 0 6px"><b>Through walls:</b> ${b.wall?'Yes':'No'} · <b>Range:</b> ${b.range}</p><p style="margin:0">${b.use}</p>`;
+    let d = 'M20 130'; const stop = b.wall ? 380 : 250;
+    for(let x=20;x<=stop;x+=2){ const amp = b.wall && x>270 ? 22 : 40; d += ` L${x} ${130 - amp*Math.sin((x-20)/400*k*Math.PI*2)}`; }
+    document.getElementById('wave').innerHTML = `<rect x="250" y="30" width="22" height="200" fill="#c9b79c"/><text x="261" y="250" text-anchor="middle" font-family="Inter" font-size="13" fill="#cfe6de">wall</text><path d="${d}" fill="none" stroke="#ffd166" stroke-width="4" stroke-linejoin="round"/><text x="20" y="24" font-family="Inter" font-size="15" font-weight="700" fill="#e6f5c8">${b.n}</text>${b.wall?'':'<text x="330" y="135" text-anchor="middle" font-family="Inter" font-size="15" fill="#ff6f59" font-weight="700">blocked</text>'}`;
+  }
+  fq.oninput = drawWave; drawWave();
+
+  /* ---------- medium chooser ---------- */
+  const MED = ['UTP','STP','Coaxial','Fibre','Radio','Microwave','Infrared'];
+  const JOBS = [
+    ['Desks in an ordinary office LAN','UTP','Cheap, easy, fast enough: UTP is the standard LAN cable.'],
+    ['A factory floor full of heavy electric motors','STP','Lots of EMI: shielding is worth the cost.'],
+    ['Carrying cable TV into homes','Coaxial','Coax is the classic cable-TV and CCTV medium.'],
+    ['The backbone between two data centres','Fibre','Highest capacity, no EMI, little loss over distance.'],
+    ['An FM station reaching a whole city','Radio','Omnidirectional and goes through walls: perfect for broadcast.'],
+    ['Phone link between two hilltop towers 40 km apart','Microwave','Terrestrial microwave needs line of sight, which hilltops give.'],
+    ['A TV remote control','Infrared','Short range, line of sight, stays inside the room.']
+  ];
+  const pick = document.getElementById('pick');
+  pick.innerHTML = JOBS.map((j,i)=>`<div style="padding:10px 0;border-bottom:1px solid var(--line)" data-i="${i}"><b>${j[0]}</b><div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px">${MED.map(m=>`<button data-m="${m}" style="min-height:40px;padding:0 12px">${m}</button>`).join('')}</div><div class="why" style="margin-top:6px"></div></div>`).join('') + '<p id="pickS" style="margin:12px 0 0;font-weight:600" aria-live="polite"></p>';
+  let pr = 0, pd = 0;
+  pick.onclick = e=>{
+    const b = e.target.closest('button'); if(!b) return;
+    const row = b.closest('[data-i]'); if(row.dataset.done) return;
+    row.dataset.done = 1; const j = JOBS[+row.dataset.i], ok = b.dataset.m===j[1];
+    pr += ok; pd++;
+    row.querySelectorAll('button').forEach(x=>{ x.disabled=true; if(x.dataset.m===j[1]) x.classList.add('on'); });
+    if(!ok) b.style.borderColor = 'var(--coral)';
+    const w = row.querySelector('.why'); w.style.display='block'; w.textContent = (ok?'Right. ':'Best answer: '+j[1]+'. ') + j[2];
+    document.getElementById('pickS').textContent = `${pr} of ${pd} right so far` + (pd===JOBS.length ? '. Done.' : '');
+  };
+
+  /* ---------- multiplexing ---------- */
+  const mux = document.getElementById('mux'); let mm = 'F', mt = 0;
+  const C = ['#ffd166','#ff6f59','#7fd1c4'];
+  function drawMux(){
+    let s = '<rect x="150" y="70" width="300" height="120" rx="12" fill="#0a4a41" stroke="#3d8d80" stroke-width="2"/>';
+    C.forEach((c,i)=>{ s += `<circle cx="50" cy="${70+i*60}" r="20" fill="${c}"/><text x="50" y="${76+i*60}" text-anchor="middle" font-family="Inter" font-weight="700" fill="#00463c">${i+1}</text><circle cx="550" cy="${70+i*60}" r="20" fill="${c}"/><line x1="72" y1="${70+i*60}" x2="150" y2="130" stroke="${c}" stroke-width="3"/><line x1="450" y1="130" x2="528" y2="${70+i*60}" stroke="${c}" stroke-width="3"/>`; });
+    if(mm==='F'){
+      C.forEach((c,i)=>{ for(let k=0;k<6;k++){ const x = 160 + ((k*50 + mt*2) % 280); s += `<rect x="${x}" y="${82+i*38}" width="30" height="20" rx="4" fill="${c}"/>`; } });
+      s += '<text x="300" y="215" text-anchor="middle" font-family="Inter" font-size="14" fill="#cfe6de">three frequency bands, side by side, all the time</text>';
+    } else {
+      for(let k=0;k<7;k++){ const x = 160 + ((k*40 + mt*2) % 280); s += `<rect x="${x}" y="115" width="34" height="30" rx="4" fill="${C[k%3]}"/>`; }
+      s += '<text x="300" y="215" text-anchor="middle" font-family="Inter" font-size="14" fill="#cfe6de">one band, users take turns in time slots: 1, 2, 3, 1, 2, 3…</text>';
+    }
+    mux.innerHTML = s;
+    document.getElementById('muxr').textContent = mm==='F' ? 'FDM: each user owns a slice of the frequency range. Used by radio and TV, and by 1G phones (FDMA).' : 'TDM: each user owns the whole channel for a short time slice. Used by 2G GSM phones (TDMA).';
+  }
+  function muxLoop(){ mt++; drawMux(); requestAnimationFrame(muxLoop); }
+  document.getElementById('xF').onclick=()=>{ mm='F'; document.getElementById('xF').classList.add('on'); document.getElementById('xT').classList.remove('on'); drawMux(); };
+  document.getElementById('xT').onclick=()=>{ mm='T'; document.getElementById('xT').classList.add('on'); document.getElementById('xF').classList.remove('on'); drawMux(); };
+  drawMux(); if(!reduce) requestAnimationFrame(muxLoop);
+
+  /* ---------- quiz ---------- */
+  renderQuiz('quiz', [
+    {q:'A walkie-talkie lets both people talk, but only one at a time. Its mode is…', o:['Simplex','Half-duplex','Full-duplex','Multiplex'], a:1, why:'Both directions are allowed, just not at the same moment: half-duplex.'},
+    {q:'Which layer of a coaxial cable protects against electromagnetic interference?', o:['Inner conductor','Dielectric insulator','Metallic shield','Outer jacket'], a:2, why:'The braided or foil shield blocks EMI.'},
+    {q:'Why is fibre used for backbones despite its cost?', o:['It is the most flexible','Huge bandwidth, low loss and no EMI','It goes through walls','It needs no installation'], a:1, why:'Capacity and low attenuation over long distances matter most on a backbone.'},
+    {q:'Which unguided medium can pass through walls?', o:['Infrared','Microwave at very high frequency','Radio waves','None of them'], a:2, why:'Radio waves (3 kHz – 1 GHz) are omnidirectional and penetrate walls.'},
+    {q:'In TDM, each user gets…', o:['A fixed slice of frequency all the time','The whole channel for a turn of time','A separate cable','A wireless band'], a:1, why:'Time-division: the full bandwidth, during your time slot only.'},
+    {q:'Compared with guided media, unguided media are generally…', o:['Faster and more secure','Slower and less secure, but reach further','Cheaper and shorter range','Identical'], a:1, why:'Unguided media trade speed and security for reach: less speed, less security, larger distances.'}
+  ], 2);
+}
+</script>
+</body></html>

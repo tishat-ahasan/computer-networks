@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lecture 1: Why networks exist</title>
+<meta name="claude:search" content="Interactive lecture 1 of an introductory computer networks course. Learners grow a crowd of users on a client–server versus peer-to-peer simulator, flip cards on the goals of networking, match e-commerce scenarios to B2C, B2B, C2C, G2C and P2P, and take a quiz.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head><body>
+<header class="bar" id="bar"><div class="wrap"><a class="brand" href="index.html">Computer Networks</a></div></header>
+
+<div class="hero"><div class="wrap grid">
+  <div>
+    <span class="kicker">Lecture 1 of 8</span>
+    <h1>Why networks exist</h1>
+    <p class="lead" style="color:#d6ebe4">A computer network is several computers, linked together, so they can share information and share resources. Everything else in this course is about how that linking is done.</p>
+    <p>Try it: add users and watch what happens to one server, then switch to peer-to-peer, where every newcomer also helps.</p>
+  </div>
+  <div class="stage">
+    <svg id="sim" viewBox="0 0 600 380" role="img" aria-label="Simulation of users requesting a file"></svg>
+    <div class="ctrls">
+      <button id="mCS" class="on">Client–server</button><button id="mP2P">Peer-to-peer</button>
+      <label for="users" style="margin-left:auto">Users: <b id="uN">8</b></label>
+    </div>
+    <input type="range" id="users" min="2" max="30" value="8" aria-label="Number of users">
+    <div class="readout" id="read" aria-live="polite"></div>
+  </div>
+</div></div>
+
+<section><div class="wrap">
+  <h2>Four ingredients of a network</h2>
+  <p class="lead">Take away any one and you no longer have a network.</p>
+  <div class="cards">
+    <div class="card"><h3>Multiple computers</h3><p class="mute" style="margin:0">Two or more devices, called nodes or hosts.</p></div>
+    <div class="card"><h3>An interconnection</h3><p class="mute" style="margin:0">A cable or a wireless link between them. Lecture 2 is all about this.</p></div>
+    <div class="card"><h3>Shared information</h3><p class="mute" style="margin:0">Files, messages, web pages, video calls.</p></div>
+    <div class="card"><h3>Shared resources</h3><p class="mute" style="margin:0">A printer, a scanner, a disk, an internet connection.</p></div>
+  </div>
+</div></section>
+
+<section class="alt"><div class="wrap">
+  <h2>What networks are for</h2>
+  <p class="lead">Tap each goal to see a real situation.</p>
+  <div class="cards">
+    <button class="flip card" aria-expanded="false"><b>Resource sharing</b><span class="hint">Tap for an example</span><span class="back">An office of 30 people shares one printer and one scanner instead of buying 30 of each.</span></button>
+    <button class="flip card" aria-expanded="false"><b>High reliability</b><span class="hint">Tap for an example</span><span class="back">Your photos are copied to two or more machines. One disk dies, another copy takes over.</span></button>
+    <button class="flip card" aria-expanded="false"><b>Communication</b><span class="hint">Tap for an example</span><span class="back">People in different cities chat or video-call in real time. This only works if the network is almost error-free.</span></button>
+    <button class="flip card" aria-expanded="false"><b>Flexible access</b><span class="hint">Tap for an example</span><span class="back">Start a report on a lab PC, finish it on your laptop at home, because the file lives on the network.</span></button>
+  </div>
+</div></section>
+
+<section><div class="wrap two">
+  <div>
+    <h2>Who is selling to whom?</h2>
+    <p class="lead">Networks made online commerce possible. Each deal has a type named after who is on each side.</p>
+    <p><span class="tag">B2C business → consumer</span><span class="tag">B2B business → business</span><span class="tag">C2C consumer → consumer</span><span class="tag">G2C government → citizen</span><span class="tag">P2P peer ↔ peer</span></p>
+    <p class="mute">Match each situation, then check. Other everyday uses: access to remote information, person-to-person messaging, games and streaming, and mobile users on the move.</p>
+  </div>
+  <div class="card" id="match"></div>
+</div></section>
+
+<section class="alt"><div class="wrap">
+  <h2>Two ways to organise the conversation</h2>
+  <p class="lead">The simulator at the top showed the difference. Here it is side by side.</p>
+  <div class="scroll"><table class="stack">
+    <thead><tr><th></th><th>Client–server</th><th>Peer-to-peer</th></tr></thead>
+    <tbody>
+      <tr><td>Who serves</td><td>An always-on server with a permanent IP address, often in a data centre</td><td>No always-on server; any peer serves others</td></tr>
+      <tr><td>Who asks</td><td>Clients, which may come and go and may have changing IP addresses</td><td>Peers, which both ask for and give service</td></tr>
+      <tr><td>Clients talk to each other?</td><td>No, only to the server</td><td>Yes, directly</td></tr>
+      <tr><td>Growth</td><td>More users means more load on the server</td><td>Self-scaling: each new peer brings capacity as well as demand</td></tr>
+      <tr><td>Management</td><td>Simple: one place to control</td><td>Complex: peers join, leave and change address</td></tr>
+      <tr><td>Examples</td><td>Web (HTTP), email (IMAP), FTP</td><td>P2P file sharing such as BitTorrent</td></tr>
+    </tbody>
+  </table></div>
+  <div class="xfer"><p>Both are application-layer designs. You will place them on the layer stack in <a href="l8-layers.html">Lecture 8</a>.</p></div>
+</div></section>
+
+<section><div class="wrap">
+  <h2>Check yourself</h2>
+  <div class="quiz" id="quiz"></div>
+</div></section>
+
+<footer class="next" id="next"></footer>
+
+<script src="course.js"></script>
+<script>
+{
+  boot(1);
+  /* ---------- client–server vs P2P simulator ---------- */
+  const svg = document.getElementById('sim'), read = document.getElementById('read'), slider = document.getElementById('users');
+  let mode = 'cs', n = 8, dots = [], t = 0;
+  const CAP = 10; // the server can serve 10 users at once
+  const NS = 'http://www.w3.org/2000/svg';
+  function pos(i, total){ const a = i/total*Math.PI*2 - Math.PI/2; return [300 + 250*Math.cos(a), 190 + 160*Math.sin(a)]; }
+  function draw(){
+    let s = '';
+    const pts = Array.from({length:n}, (_,i)=>pos(i,n));
+    const served = mode==='cs' ? Math.min(n, CAP) : n;
+    if(mode==='cs'){
+      pts.forEach(([x,y],i)=>{ s += `<line x1="300" y1="190" x2="${x}" y2="${y}" stroke="${i<served?'#3d8d80':'#7a3b33'}" stroke-width="2" ${i<served?'':'stroke-dasharray="5 5"'}/>`; });
+      const load = served/CAP;
+      s += `<rect x="252" y="150" width="96" height="80" rx="10" fill="${n>CAP?'#ff6f59':'#e6f5c8'}"/><text x="300" y="185" text-anchor="middle" font-family="Inter" font-weight="700" font-size="16" fill="#00463c">SERVER</text>
+            <rect x="266" y="198" width="68" height="10" rx="5" fill="#00463c" opacity=".25"/><rect x="266" y="198" width="${68*load}" height="10" rx="5" fill="#00463c"/>`;
+    } else {
+      pts.forEach(([x,y],i)=>{ for(let k=1;k<=2;k++){ const [x2,y2]=pts[(i+k*3)%n]; if((i+k*3)%n!==i) s += `<line x1="${x}" y1="${y}" x2="${x2}" y2="${y2}" stroke="#3d8d80" stroke-width="1.5"/>`; } });
+    }
+    pts.forEach(([x,y],i)=>{
+      const wait = mode==='cs' && i>=served;
+      s += `<g><rect x="${x-17}" y="${y-13}" width="34" height="24" rx="4" fill="${wait?'#ff6f59':'#e6f5c8'}"/><rect x="${x-6}" y="${y+11}" width="12" height="5" fill="${wait?'#ff6f59':'#e6f5c8'}"/></g>`;
+    });
+    s += '<g id="dots"></g>';
+    svg.innerHTML = s;
+    const wait = n - served;
+    read.innerHTML = mode==='cs'
+      ? `One server can handle ${CAP} users at once. ${n} users: ${served} served${wait?`, <b style="color:#ff6f59">${wait} waiting</b>. Add a bigger server, or try peer-to-peer.`:'. Everyone is happy, for now.'}`
+      : `${n} peers bring ${n} units of capacity for ${n} units of demand. Nobody waits, but there is no single place to manage the network.`;
+    dots = [];
+  }
+  function tick(){
+    t++;
+    const g = document.getElementById('dots'); if(!g) return;
+    const pts = Array.from({length:n}, (_,i)=>pos(i,n));
+    const served = mode==='cs' ? Math.min(n, CAP) : n;
+    if(t%6===0){
+      const i = Math.floor(Math.random()*served);
+      if(mode==='cs') dots.push({a:[300,190], b:pts[i], p:0});
+      else { const j = (i + 3*(1+Math.floor(Math.random()*2)))%n; if(j!==i) dots.push({a:pts[j], b:pts[i], p:0}); }
+    }
+    dots.forEach(d=>d.p+=0.025); dots = dots.filter(d=>d.p<1);
+    g.innerHTML = dots.map(d=>`<circle cx="${d.a[0]+(d.b[0]-d.a[0])*d.p}" cy="${d.a[1]+(d.b[1]-d.a[1])*d.p}" r="5" fill="#ffd166"/>`).join('');
+    requestAnimationFrame(tick);
+  }
+  function setMode(m){ mode=m; document.getElementById('mCS').classList.toggle('on', m==='cs'); document.getElementById('mP2P').classList.toggle('on', m==='p2p'); draw(); }
+  document.getElementById('mCS').onclick = ()=>setMode('cs');
+  document.getElementById('mP2P').onclick = ()=>setMode('p2p');
+  slider.oninput = ()=>{ n = +slider.value; document.getElementById('uN').textContent = n; draw(); };
+  draw();
+  if(!matchMedia('(prefers-reduced-motion: reduce)').matches) requestAnimationFrame(tick);
+
+  /* ---------- e-commerce matcher ---------- */
+  const M = [
+    ['You order headphones from an online shop', 'B2C'],
+    ['A garment factory orders fabric through its supplier\'s portal', 'B2B'],
+    ['You sell your old bicycle to a stranger on a marketplace site', 'C2C'],
+    ['You renew your passport on a government website', 'G2C'],
+    ['Classmates download a large file from each other with BitTorrent', 'P2P']
+  ];
+  const kinds = ['B2C','B2B','C2C','G2C','P2P'];
+  const mb = document.getElementById('match');
+  mb.innerHTML = M.map((m,i)=>`<div style="display:grid;grid-template-columns:minmax(0,1fr) 7.5em;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)"><label for="m${i}">${m[0]}</label><select id="m${i}"><option value="">Pick…</option>${kinds.map(k=>`<option>${k}</option>`).join('')}</select></div>`).join('') +
+    '<div style="display:flex;gap:12px;align-items:center;margin-top:14px;flex-wrap:wrap"><button id="mcheck" class="on">Check answers</button><span id="mres" aria-live="polite"></span></div>';
+  document.getElementById('mcheck').onclick = ()=>{
+    let r = 0;
+    M.forEach((m,i)=>{ const s = document.getElementById('m'+i), ok = s.value===m[1]; r += ok; s.style.borderColor = s.value ? (ok?'#1f9d6c':'#ff6f59') : ''; });
+    document.getElementById('mres').textContent = r===5 ? 'All 5 right.' : `${r} of 5 right. Red ones need another look.`;
+  };
+
+  /* ---------- quiz ---------- */
+  renderQuiz('quiz', [
+    {q:'Which of these is NOT required for something to be a computer network?', o:['Two or more computers','A connection between them','A central server','A way to share information or resources'], a:2, why:'Peer-to-peer networks have no server at all, and they are still networks.'},
+    {q:'A company keeps copies of its files on two machines so work continues if one fails. Which goal is this?', o:['Resource sharing','High reliability','Flexible access','E-commerce'], a:1, why:'Replicating data so a failure does not stop work is reliability.'},
+    {q:'In client–server, can two clients talk directly to each other?', o:['Yes, always','No, they communicate through the server','Only if they share an IP address','Only over Wi-Fi'], a:1, why:'Clients only contact the server. Direct talk between end systems is the peer-to-peer idea.'},
+    {q:'Why is peer-to-peer called "self-scaling"?', o:['It needs no cables','Each new peer adds service capacity as well as demand','It has a bigger server','Peers never disconnect'], a:1, why:'Every newcomer downloads but also uploads, so capacity grows with the crowd.'},
+    {q:'Selling a second-hand phone to another person online is…', o:['B2B','B2C','C2C','G2C'], a:2, why:'Both sides are consumers: consumer-to-consumer.'}
+  ], 1);
+}
+</script>
+</body></html>

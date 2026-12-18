@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lecture 4: Networks by size and purpose</title>
+<meta name="claude:search" content="Interactive lecture 4 of an introductory computer networks course on types of network. Learners zoom from a personal area network to a LAN, MAN, WAN and the Internet, explore storage area and enterprise networks, send a message with a VPN on and off to see what an eavesdropper sees, sort examples by network type and take a quiz.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head><body>
+<header class="bar" id="bar"><div class="wrap"><a class="brand" href="index.html">Computer Networks</a></div></header>
+
+<style>
+.scale{display:flex;flex-wrap:wrap;gap:6px}
+.scale button{flex:1 1 auto}
+.steps{display:grid;gap:10px;counter-reset:s}
+.steps button{text-align:left;height:auto;padding:12px 14px;font-weight:500;border:2px solid var(--line)}
+.steps button b{display:block;font-family:"Inter Tight",sans-serif;font-size:17px}
+.steps button.on{background:var(--g);color:#fff;border-color:var(--g)}
+.wire{font-family:ui-monospace,Menlo,monospace;font-size:14px;background:#06352e;color:#e6f5c8;border-radius:10px;padding:12px;overflow-wrap:anywhere}
+</style>
+<div class="hero"><div class="wrap grid">
+  <div>
+    <span class="kicker">Lecture 4 of 8</span>
+    <h1>Networks by size and purpose</h1>
+    <p class="lead" style="color:#d6ebe4">The same media and topologies are used at every scale, from the gadgets on your body to the whole planet. Networks are named by how far they reach, and some by what job they do.</p>
+    <p>Try it: zoom out step by step.</p>
+  </div>
+  <div class="stage">
+    <svg id="zoom" viewBox="0 0 600 340" role="img" aria-label="Network scale from personal to worldwide"></svg>
+    <div class="scale" id="zB"></div>
+    <div class="readout" id="zr" aria-live="polite" style="min-height:7em"></div>
+  </div>
+</div></div>
+
+<section><div class="wrap">
+  <h2>The four by size</h2>
+  <div class="scroll"><table class="stack">
+    <thead><tr><th>Type</th><th>Reach</th><th>Strengths</th><th>Weaknesses</th></tr></thead>
+    <tbody>
+      <tr><td><b>PAN</b> personal</td><td>About 30 feet (10 m) around one person</td><td>Simple; wireless (Bluetooth, Wi-Fi) or wired (USB)</td><td>Very short range</td></tr>
+      <tr><td><b>LAN</b> local</td><td>A building, block or campus; private and fast; usually Ethernet</td><td>Share files, printers, software and one internet line; centralised data; cheap communication</td><td>Setup cost; maintenance; privacy and security risks; limited area</td></tr>
+      <tr><td><b>MAN</b> metropolitan</td><td>A town or city, about 50 km; usually optical fibre</td><td>Fast, efficient backbone for a city; good gateway to WANs; dual bus allows full-duplex</td><td>Much more cable; harder to secure from hackers and industrial spying</td></tr>
+      <tr><td><b>WAN</b> wide</td><td>States, countries, the world, via telephone lines, fibre or satellite</td><td>Huge reach; share costly resources; high bandwidth; data synchronised across sites</td><td>Needs strong firewalls; expensive and slow to set up; full-time staff to maintain; security is hard</td></tr>
+    </tbody>
+  </table></div>
+  <div class="xfer"><p>The Internet is the biggest WAN of all, and a "network of networks". Its WAN links are mostly the fibre and microwave you met in <a href="l2-media.html">Lecture 2</a>.</p></div>
+</div></section>
+
+<section class="alt"><div class="wrap">
+  <h2>Networks named by their job</h2>
+  <p class="lead">Tap each one.</p>
+  <div class="cards">
+    <button class="flip card" aria-expanded="false"><b>SAN: storage area network</b><span class="hint">Tap to open</span><span class="back">A shared pool of block-level storage, linked to servers by fibre optics and switches and run by management software. Prized for speed, uptime, easy fast backups, automatic failover and disaster recovery, and scalability.</span></button>
+    <button class="flip card" aria-expanded="false"><b>EPN: enterprise private network</b><span class="hint">Tap to open</span><span class="back">A network a business builds to connect its own sites (offices, factories, shops) so they can share resources privately.</span></button>
+    <button class="flip card" aria-expanded="false"><b>VPN: virtual private network</b><span class="hint">Tap to open</span><span class="back">An encrypted connection over the public Internet from your device to a private network. Lets people work remotely and keeps traffic private. Try it below.</span></button>
+    <button class="flip card" aria-expanded="false"><b>Wireless networks</b><span class="hint">Tap to open</span><span class="back">Three kinds. System interconnection: short-range Bluetooth with a master and slaves. Wireless LAN: each device has a radio, standard IEEE 802.11 (Wi-Fi). Wireless WAN: the cellular network, covered in Lecture 7.</span></button>
+  </div>
+</div></section>
+
+<section><div class="wrap two">
+  <div>
+    <h2>Be the eavesdropper</h2>
+    <p class="lead">You are on café Wi-Fi sending a message to your office. Someone on the same Wi-Fi is capturing packets. Type a message and switch the VPN on and off.</p>
+    <label for="msg"><b>Your message</b></label>
+    <input type="text" id="msg" value="Salary file attached, password is tiger42" style="width:100%;margin:6px 0 12px">
+    <div style="display:flex;gap:8px;flex-wrap:wrap"><button id="vOff" class="on">VPN off</button><button id="vOn">VPN on</button></div>
+    <h3 style="margin-top:20px">What the eavesdropper captures</h3>
+    <div class="wire" id="cap" aria-live="polite"></div>
+  </div>
+  <div>
+    <div class="stage"><svg id="vpn" viewBox="0 0 610 240" role="img" aria-label="Path from laptop through café Wi-Fi and the Internet to the office"></svg></div>
+    <h3 style="margin-top:20px">The four steps of a VPN</h3>
+    <div class="steps" id="steps"></div>
+  </div>
+</div></section>
+
+<section class="alt"><div class="wrap">
+  <h2>Sort it</h2>
+  <p class="lead">Which type is each example?</p>
+  <div class="card" id="pick"></div>
+</div></section>
+
+<section><div class="wrap">
+  <h2>Check yourself</h2>
+  <div class="quiz" id="quiz"></div>
+</div></section>
+
+<footer class="next" id="next"></footer>
+
+<script src="course.js"></script>
+<script>
+{
+  boot(4);
+  /* ---------- scale zoom ---------- */
+  const Z = [
+    {k:'PAN', name:'Personal area network', r:'About 30 ft (10 m)', t:'Your phone, earbuds, smartwatch and laptop, linked by Bluetooth, Wi-Fi or USB. A body area network moves with you; an offline home network links a printer and TV without internet.', ic:'person'},
+    {k:'LAN', name:'Local area network', r:'One building or campus', t:'Private, high-speed. Often one machine is a server and the rest are clients (Lecture 1). Shares printers, software and one internet connection.', ic:'building'},
+    {k:'MAN', name:'Metropolitan area network', r:'A city, about 50 km', t:'Joins many LANs across a city, usually over optical fibre. A good backbone, and a gateway to WANs.', ic:'city'},
+    {k:'WAN', name:'Wide area network', r:'Countries and continents', t:'Spans huge distances using leased telephone lines, fibre or satellites. Used by business, government and education.', ic:'globe'},
+    {k:'Internet', name:'The Internet', r:'The whole planet', t:'An inter-network: millions of LANs, MANs and WANs joined by routers (Lecture 5). The largest WAN there is.', ic:'net'}
+  ];
+  let zi = 0;
+  const zB = document.getElementById('zB');
+  zB.innerHTML = Z.map((z,i)=>`<button data-i="${i}">${z.k}</button>`).join('');
+  const icon = {
+    person:(x,y,c)=>`<circle cx="${x}" cy="${y-16}" r="10" fill="${c}"/><rect x="${x-10}" y="${y-4}" width="20" height="28" rx="8" fill="${c}"/>`,
+    building:(x,y,c)=>`<rect x="${x-18}" y="${y-22}" width="36" height="46" fill="${c}"/>${[0,1,2].map(r=>`<rect x="${x-12}" y="${y-16+r*13}" width="8" height="7" fill="#00463c"/><rect x="${x+4}" y="${y-16+r*13}" width="8" height="7" fill="#00463c"/>`).join('')}`,
+    city:(x,y,c)=>`<rect x="${x-26}" y="${y-8}" width="14" height="32" fill="${c}"/><rect x="${x-8}" y="${y-26}" width="16" height="50" fill="${c}"/><rect x="${x+12}" y="${y-14}" width="14" height="38" fill="${c}"/>`,
+    globe:(x,y,c)=>`<circle cx="${x}" cy="${y}" r="24" fill="none" stroke="${c}" stroke-width="4"/><ellipse cx="${x}" cy="${y}" rx="10" ry="24" fill="none" stroke="${c}" stroke-width="3"/><line x1="${x-24}" y1="${y}" x2="${x+24}" y2="${y}" stroke="${c}" stroke-width="3"/>`,
+    net:(x,y,c)=>[[-18,-14],[18,-14],[0,16],[-24,14],[24,14]].map(([a,b])=>`<line x1="${x}" y1="${y}" x2="${x+a}" y2="${y+b}" stroke="${c}" stroke-width="3"/><circle cx="${x+a}" cy="${y+b}" r="6" fill="${c}"/>`).join('')+`<circle cx="${x}" cy="${y}" r="7" fill="${c}"/>`
+  };
+  function zoom(i){
+    zi = i; zB.querySelectorAll('button').forEach((b,k)=>b.classList.toggle('on',k===i));
+    let s = '';
+    for(let k=Z.length-1;k>=0;k--){
+      const r = 30 + k*34, act = k===i, inside = k<=i;
+      s += `<circle cx="300" cy="170" r="${r}" fill="${act?'#0e6b5d':inside?'#0a4a41':'#06352e'}" stroke="${act?'#e6f5c8':'#3d8d80'}" stroke-width="${act?4:1.5}"/>`;
+      s += `<text x="${300}" y="${170-r+20}" text-anchor="middle" font-family="Inter" font-size="${act?16:13}" font-weight="${act?700:500}" fill="${act?'#e6f5c8':'#9fc8bf'}">${k?Z[k].k:''}</text>`;
+    }
+    s += icon[Z[0].ic](300,175,i===0?'#e6f5c8':'#9fc8bf');
+    s += `<g>${icon[Z[i].ic](520,80,'#ffd166')}</g><text x="520" y="135" text-anchor="middle" font-family="Inter" font-size="14" fill="#ffd166" font-weight="700">${Z[i].r}</text>`;
+    document.getElementById('zoom').innerHTML = s;
+    document.getElementById('zr').innerHTML = `<b style="color:#fff;font-size:17px">${Z[i].name}</b><br>${Z[i].t}`;
+  }
+  zB.onclick = e=>{ const b=e.target.closest('button'); if(b) zoom(+b.dataset.i); };
+  zoom(0);
+
+  /* ---------- VPN ---------- */
+  let vpn = false, step = -1;
+  const msg = document.getElementById('msg');
+  function scramble(t){ let h = 2166136261, out=''; for(let i=0;i<Math.max(24,t.length+8);i++){ h ^= t.charCodeAt(i%Math.max(1,t.length))||7; h = Math.imul(h,16777619)>>>0; out += (h & 255).toString(16).padStart(2,'0'); } return out; }
+  function esc(s){ return s.replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+  const STEPS = [
+    ['Tunneling','Your original packet is wrapped inside another packet addressed to the VPN server. Outsiders see only the outer packet.'],
+    ['Encryption','Before going into the tunnel the data is encrypted, so a captured packet is unreadable. The VPN server decrypts it.'],
+    ['Authentication','You log in to the VPN server (password, certificate or multi-factor). It gives you a virtual IP address that hides your real one.'],
+    ['Routing','All your traffic goes through the VPN server, which sends and receives on your behalf.']
+  ];
+  document.getElementById('steps').innerHTML = STEPS.map((s,i)=>`<button data-s="${i}"><b>${i+1}. ${s[0]}</b>${s[1]}</button>`).join('');
+  document.getElementById('steps').onclick = e=>{ const b=e.target.closest('button'); if(!b) return; step = +b.dataset.s; document.querySelectorAll('#steps button').forEach((x,k)=>x.classList.toggle('on',k===step)); drawVPN(); };
+  function drawVPN(){
+    const node = (x,l,c='#e6f5c8')=>`<rect x="${x-46}" y="95" width="92" height="50" rx="10" fill="${c}"/><text x="${x}" y="125" text-anchor="middle" font-family="Inter" font-size="13" font-weight="700" fill="#00463c">${l}</text>`;
+    let s = '';
+    if(vpn) s += `<rect x="60" y="100" width="420" height="40" rx="20" fill="none" stroke="#ffd166" stroke-width="4" stroke-dasharray="${step===0?'0':'10 6'}"/><text x="270" y="90" text-anchor="middle" font-family="Inter" font-size="14" fill="#ffd166" font-weight="700">encrypted tunnel</text>`;
+    s += '<line x1="60" y1="120" x2="540" y2="120" stroke="#3d8d80" stroke-width="4"/>';
+    s += node(60,'Your laptop') + node(180,'Café Wi-Fi') + node(330,'Internet') + (vpn ? node(450,'VPN server','#ffd166') : '') + node(555,'Office',vpn?'#e6f5c8':'#e6f5c8');
+    s += `<ellipse cx="180" cy="185" rx="22" ry="12" fill="#fff"/><circle cx="180" cy="185" r="8" fill="#ff6f59"/><circle cx="180" cy="185" r="3" fill="#06352e"/><text x="180" y="222" text-anchor="middle" font-family="Inter" font-size="13" fill="#ff6f59" font-weight="700">eavesdropper</text>`;
+    if(vpn && step===2) s += '<text x="60" y="80" text-anchor="middle" font-family="Inter" font-size="13" fill="#7fd1c4" font-weight="700">virtual IP 10.8.0.6</text>';
+    if(vpn && step===3) s += '<path d="M450 150 Q 500 200 555 150" fill="none" stroke="#7fd1c4" stroke-width="3"/><text x="500" y="215" text-anchor="middle" font-family="Inter" font-size="13" fill="#7fd1c4">server forwards for you</text>';
+    document.getElementById('vpn').innerHTML = s;
+    const m = msg.value || '(empty)';
+    document.getElementById('cap').innerHTML = vpn
+      ? `from: 10.8.0.6 (virtual)<br>to: vpn-server<br>payload: ${scramble(m)}<br><span style="color:#ffd166">Unreadable. The real destination is hidden too.</span>`
+      : `from: 192.168.1.23<br>to: office-server<br>payload: "${esc(m)}"<br><span style="color:#ff6f59">Everything is readable.</span>`;
+  }
+  function setV(v){ vpn=v; document.getElementById('vOn').classList.toggle('on',v); document.getElementById('vOff').classList.toggle('on',!v); drawVPN(); }
+  document.getElementById('vOn').onclick=()=>setV(true);
+  document.getElementById('vOff').onclick=()=>setV(false);
+  msg.addEventListener('input', drawVPN);
+  drawVPN();
+
+  /* ---------- sort ---------- */
+  const K = ['PAN','LAN','MAN','WAN','SAN','VPN'];
+  const JOBS = [
+    ['A smartwatch syncing with a phone over Bluetooth','PAN','Personal devices within a few metres.'],
+    ['The computer lab in your school building','LAN','One building, private, high speed.'],
+    ['A city\'s cable network joining all its libraries','MAN','City-wide, about 50 km.'],
+    ['A bank joining branches in every district of the country','WAN','Country-wide reach. (If it is the bank\'s own private build, it is also an EPN.)'],
+    ['A data centre\'s fast pool of shared disks for its servers','SAN','Block-level shared storage on fibre and switches.'],
+    ['Working from home with an encrypted link into the office network','VPN','An encrypted tunnel over the public Internet.']
+  ];
+  const pick = document.getElementById('pick');
+  pick.innerHTML = JOBS.map((j,i)=>`<div style="padding:10px 0;border-bottom:1px solid var(--line)" data-i="${i}"><b>${j[0]}</b><div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px">${K.map(m=>`<button data-m="${m}" style="min-height:40px;padding:0 12px">${m}</button>`).join('')}</div><div class="why" style="margin-top:6px"></div></div>`).join('');
+  pick.onclick = e=>{ const b=e.target.closest('button'); if(!b) return; const row=b.closest('[data-i]'); if(row.dataset.done) return; row.dataset.done=1;
+    const j = JOBS[+row.dataset.i], ok = b.dataset.m===j[1];
+    row.querySelectorAll('button').forEach(x=>{ x.disabled=true; if(x.dataset.m===j[1]) x.classList.add('on'); }); if(!ok) b.style.borderColor='var(--coral)';
+    const w=row.querySelector('.why'); w.style.display='block'; w.textContent=(ok?'Right. ':'Answer: '+j[1]+'. ')+j[2]; };
+
+  renderQuiz('quiz', [
+    {q:'Roughly how far does a PAN reach?', o:['30 feet (10 m)','1 km','50 km','A whole country'], a:0, why:'A PAN is arranged around one person: about 30 feet.'},
+    {q:'A MAN typically covers…', o:['One room','One building','A town or city, around 50 km','Several continents'], a:2, why:'Metropolitan = city scale.'},
+    {q:'What are the two core ideas behind a VPN?', o:['Compression and caching','Encryption and tunneling','Broadcasting and flooding','Token passing and polling'], a:1, why:'Data is encrypted and wrapped (tunnelled) inside another packet.'},
+    {q:'After you log in to a VPN server, what hides your real IP address?', o:['A MAC address','A virtual IP address assigned by the server','Your Wi-Fi password','The firewall'], a:1, why:'The server assigns a virtual IP, masking yours.'},
+    {q:'The IEEE standard for wireless LANs (Wi-Fi) is…', o:['802.3','802.11','802.15','X.25'], a:1, why:'IEEE 802.11 is the wireless LAN standard, better known as Wi-Fi.'},
+    {q:'Which is the largest WAN?', o:['A SAN','A campus LAN','The Internet','Bluetooth'], a:2, why:'The Internet is a network of networks spanning the globe.'}
+  ], 4);
+}
+</script>
+</body></html>
