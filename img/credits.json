@@ -1,0 +1,128 @@
+{
+ "hub": {
+  "file": "Netgear DS108 Hub.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Netgear_DS108_Hub.jpg",
+  "author": "heimnetzwerke.net",
+  "license": "CC BY 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
+ },
+ "switch": {
+  "file": "Netgear Gigabit Switch 5-port.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Netgear_Gigabit_Switch_5-port.jpg",
+  "author": "Wikimedia Commons contributor",
+  "license": "CC BY-SA 3.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/"
+ },
+ "switchrack": {
+  "file": "19-inch rackmount Ethernet switches and patch panels.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:19-inch_rackmount_Ethernet_switches_and_patch_panels.jpg",
+  "author": "Dsimic",
+  "license": "CC BY-SA 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/"
+ },
+ "router": {
+  "file": "ASUS Wi-Fi Router (48767215803).jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:ASUS_Wi-Fi_Router_(48767215803).jpg",
+  "author": "Daniel Aleksandersen",
+  "license": "CC BY-SA 2.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0/"
+ },
+ "routerback": {
+  "file": "TP-Link AX1500 Wi-Fi 6 Router Back.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:TP-Link_AX1500_Wi-Fi_6_Router_Back.jpg",
+  "author": "Abhi25t",
+  "license": "CC BY-SA 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/"
+ },
+ "modem": {
+  "file": "Motorola SurfBoard SBV 6120E cable modem.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Motorola_SurfBoard_SBV_6120E_cable_modem.jpg",
+  "author": "Larocomp",
+  "license": "Public domain",
+  "licenseUrl": ""
+ },
+ "dslmodem": {
+  "file": "T-DSL Modem - original photo.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:T-DSL_Modem_-_original_photo.jpg",
+  "author": "Heidas",
+  "license": "CC BY-SA 3.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/"
+ },
+ "repeater": {
+  "file": "Wifi Range Extender.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Wifi_Range_Extender.jpg",
+  "author": "Kskhh",
+  "license": "CC BY-SA 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/"
+ },
+ "nic": {
+  "file": "3Com 3C905B.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:3Com_3C905B.jpg",
+  "author": "Michael Bemmerl",
+  "license": "CC BY 3.0 de",
+  "licenseUrl": "https://creativecommons.org/licenses/by/3.0/de/"
+ },
+ "ap": {
+  "file": "Linksys WAP54G.JPG",
+  "page": "https://commons.wikimedia.org/wiki/File:Linksys_WAP54G.JPG",
+  "author": "Macic7",
+  "license": "CC BY-SA 3.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/"
+ },
+ "coax": {
+  "file": "Coaxial cable cut.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Coaxial_cable_cut.jpg",
+  "author": "FDominec",
+  "license": "free licence (see source page)",
+  "licenseUrl": ""
+ },
+ "rg59": {
+  "file": "RG-59.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:RG-59.jpg",
+  "author": "Wikimedia Commons contributor",
+  "license": "CC BY-SA 3.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/"
+ },
+ "utp": {
+  "file": "CAT5e Cable.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:CAT5e_Cable.jpg",
+  "author": "Richard Wheeler (Zephyris)",
+  "license": "CC BY-SA 3.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/"
+ },
+ "stp": {
+  "file": "FTP cable3.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:FTP_cable3.jpg",
+  "author": "Baran Ivo",
+  "license": "Public domain",
+  "licenseUrl": ""
+ },
+ "fiber": {
+  "file": "Fiber Optical Cable.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Fiber_Optical_Cable.jpg",
+  "author": "Bquast",
+  "license": "CC0",
+  "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/"
+ },
+ "fiberbundle": {
+  "file": "Fibreoptic.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Fibreoptic.jpg",
+  "author": "BigRiz",
+  "license": "CC BY-SA 3.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/"
+ },
+ "lcsc": {
+  "file": "Lc-sc-fiber-connectors.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Lc-sc-fiber-connectors.jpg",
+  "author": "Poil",
+  "license": "CC BY-SA 3.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/"
+ },
+ "rj45": {
+  "file": "Ethernet RJ45 connector p1160054.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Ethernet_RJ45_connector_p1160054.jpg",
+  "author": "David Monniaux",
+  "license": "CC BY-SA 3.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/"
+ }
+}
